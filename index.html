@@ -9,135 +9,202 @@
 <meta property="og:description" content="실제 인천을 1:1로 옮긴 심야 대리운전 드라이빙 게임 — 개발 중">
 <meta property="og:image" content="https://dawncall.kr/img/aerial1.jpg">
 <meta property="og:url" content="https://dawncall.kr">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
+  /* ── 새벽 교대(Dawn Shift) 테마 — theme-factory 커스텀 ─────────────── */
   :root {
-    --bg: #14101f; --bg2: #1d1730; --ink: #efeaf5; --dim: #a89cc0;
-    --amber: #ffa347; --violet: #8d79c9; --red: #e05a5a;
+    --asphalt: #131019; --predawn: #241c38; --panel: #1b1528;
+    --amber: #ffa347; --amber-dim: #c77d36; --red: #d95757;
+    --lane: #f2edf7; --fog: #9d8fbe; --line: #322851;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { background: var(--bg); color: var(--ink);
-    font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
-    line-height: 1.65; }
-  a { color: var(--amber); }
-  .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--asphalt); color: var(--lane); line-height: 1.7;
+    font-family: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif; }
+  a { color: var(--amber); text-decoration: none; }
+  img { max-width: 100%; display: block; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
 
-  header { position: relative; min-height: 82vh; display: flex; align-items: flex-end;
-    background: url("img/hero.jpg") center 30% / cover no-repeat; }
-  header::after { content: ""; position: absolute; inset: 0;
-    background: linear-gradient(180deg, rgba(20,16,31,.25) 0%, rgba(20,16,31,.55) 55%, var(--bg) 100%); }
-  .hero-inner { position: relative; z-index: 1; width: 100%; padding: 56px 0 64px; }
-  .badge { display: inline-block; border: 1px solid var(--amber); color: var(--amber);
-    font-size: 13px; letter-spacing: .12em; padding: 4px 12px; border-radius: 999px; margin-bottom: 18px; }
-  h1 { font-size: clamp(44px, 8vw, 84px); line-height: 1.05; letter-spacing: -.01em; }
-  h1 small { display: block; font-size: clamp(15px, 2.4vw, 22px); font-weight: 500;
-    color: var(--dim); letter-spacing: .32em; margin-top: 10px; }
-  .tagline { margin-top: 22px; font-size: clamp(17px, 2.6vw, 22px); color: var(--ink); max-width: 34em; }
-  .tagline b { color: var(--amber); }
+  /* 차선 모티프: 점선 = 차로 경계, 황색 = 중앙선 */
+  .lane-divider { border: none; border-top: 3px dashed var(--line); margin: 0; }
+  .center-line { height: 7px; background:
+    repeating-linear-gradient(90deg, var(--amber) 0 90px, transparent 90px 120px);
+    box-shadow: 0 3px 0 -1px var(--amber); opacity: .8; }
 
-  section { padding: 72px 0 8px; }
-  h2 { font-size: clamp(24px, 4vw, 34px); margin-bottom: 8px; }
-  .sub { color: var(--dim); margin-bottom: 36px; }
+  nav { position: sticky; top: 0; z-index: 50; background: rgba(19,16,25,.86);
+    backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  .nav-in { display: flex; align-items: baseline; gap: 28px; padding: 16px 24px;
+    max-width: 1080px; margin: 0 auto; }
+  .logo { font-weight: 800; font-size: 19px; color: var(--lane); letter-spacing: -.01em; }
+  .logo em { font-style: normal; color: var(--amber); }
+  .nav-in a.item { color: var(--fog); font-size: 14.5px; font-weight: 500; }
+  .nav-in a.item:hover { color: var(--lane); }
+  .nav-spacer { flex: 1; }
 
-  .pillars { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
-  .pillar { background: var(--bg2); border: 1px solid #2c2344; border-radius: 14px; padding: 22px 20px; }
-  .pillar h3 { font-size: 17px; margin-bottom: 8px; color: var(--amber); }
-  .pillar p { font-size: 14.5px; color: var(--dim); }
+  /* 히어로: 좌측 정렬 타이포 블록 + 우측 이미지 (중앙정렬 금지) */
+  .hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); }
+  .hero-bg { position: absolute; inset: 0; }
+  .hero-bg img { width: 100%; height: 100%; object-fit: cover; object-position: 68% 30%; }
+  .hero-bg::after { content: ""; position: absolute; inset: 0; background:
+    linear-gradient(90deg, rgba(19,16,25,.94) 0%, rgba(19,16,25,.72) 44%, rgba(19,16,25,.18) 100%); }
+  .hero-in { position: relative; z-index: 1; padding: 110px 0 130px; }
+  .kicker { display: inline-block; font-size: 13px; font-weight: 700; letter-spacing: .14em;
+    color: var(--red); border-left: 3px solid var(--red); padding-left: 10px; margin-bottom: 22px; }
+  h1 { font-size: clamp(52px, 9vw, 96px); font-weight: 800; line-height: 1.02;
+    letter-spacing: -.03em; }
+  .latin { font-size: clamp(14px, 2vw, 18px); font-weight: 600; letter-spacing: .42em;
+    color: var(--fog); margin-top: 14px; }
+  .tagline { margin-top: 30px; font-size: clamp(17px, 2.4vw, 21px); max-width: 30em;
+    color: var(--lane); }
+  .tagline b { color: var(--amber); font-weight: 700; }
+  .hero-meta { margin-top: 44px; font-size: 13.5px; color: var(--fog); }
+  .hero-meta span { margin-right: 22px; }
+  .hero-meta b { color: var(--lane); }
 
-  .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
-  .shots figure { border-radius: 12px; overflow: hidden; background: var(--bg2); }
-  .shots img { width: 100%; display: block; }
-  .shots figcaption { font-size: 13px; color: var(--dim); padding: 10px 14px; }
+  section { padding: 84px 0 30px; }
+  .sec-head { display: flex; align-items: baseline; gap: 16px; margin-bottom: 10px; }
+  .sec-no { font-size: 13px; font-weight: 700; color: var(--amber-dim); letter-spacing: .1em; }
+  h2 { font-size: clamp(26px, 4vw, 36px); font-weight: 800; letter-spacing: -.02em; }
+  .sub { color: var(--fog); margin-bottom: 40px; max-width: 46em; }
 
-  .data-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px; }
-  .data-list li { list-style: none; background: var(--bg2); border-radius: 10px;
-    padding: 14px 16px; font-size: 15px; }
-  .data-list b { color: var(--amber); }
+  .pillars { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 2px;
+    background: var(--line); border: 1px solid var(--line); }
+  .pillar { background: var(--panel); padding: 28px 24px 30px; }
+  .pillar .no { font-size: 12px; font-weight: 700; color: var(--amber-dim); }
+  .pillar h3 { font-size: 18px; font-weight: 700; margin: 6px 0 10px; color: var(--amber); }
+  .pillar p { font-size: 14.5px; color: var(--fog); }
 
-  .submit-box { background: linear-gradient(135deg, #241a3e, #1d1730); border: 1px solid #3a2d5e;
-    border-radius: 16px; padding: 34px 30px; }
-  .submit-box h2 { color: var(--ink); }
-  .terms { font-size: 13.5px; color: var(--dim); margin: 18px 0 26px; padding-left: 18px; }
-  .terms li { margin-bottom: 6px; }
-  .btn { display: inline-block; background: var(--amber); color: #1b1206; font-weight: 700;
-    padding: 14px 26px; border-radius: 10px; text-decoration: none; }
-  .btn:hover { filter: brightness(1.08); }
+  .shots { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
+  .shots figure { position: relative; overflow: hidden; background: var(--panel);
+    border-radius: 0 14px 0 0; }
+  .shots figure:nth-child(1) { grid-column: span 4; }
+  .shots figure:nth-child(2) { grid-column: span 2; }
+  .shots figure:nth-child(3) { grid-column: span 2; }
+  .shots figure:nth-child(4) { grid-column: span 2; }
+  .shots figure:nth-child(5) { grid-column: span 2; }
+  .shots figure:nth-child(6) { grid-column: span 6; }
+  .shots img { width: 100%; height: 100%; object-fit: cover; transition: transform .35s; }
+  .shots figure:hover img { transform: scale(1.025); }
+  .shots figcaption { position: absolute; left: 0; right: 0; bottom: 0; font-size: 12.5px;
+    color: var(--lane); background: linear-gradient(0deg, rgba(19,16,25,.88), transparent);
+    padding: 26px 14px 10px; }
+  @media (max-width: 720px) { .shots figure { grid-column: span 6 !important; } }
 
-  footer { margin-top: 80px; padding: 36px 0 48px; border-top: 1px solid #2c2344;
-    font-size: 13px; color: var(--dim); }
-  footer p { margin-bottom: 6px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 2px;
+    background: var(--line); border: 1px solid var(--line); }
+  .stat { background: var(--asphalt); padding: 26px 22px; }
+  .stat .n { font-size: clamp(28px, 4vw, 40px); font-weight: 800; color: var(--amber);
+    letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .stat .l { font-size: 13.5px; color: var(--fog); margin-top: 4px; }
+
+  .submit { background: var(--predawn); border: 1px solid var(--line);
+    border-radius: 0 22px 0 0; padding: 42px 38px; }
+  .submit h2 { margin-bottom: 8px; }
+  .submit .sub { margin-bottom: 24px; }
+  details { border-top: 1px dashed var(--line); }
+  details:last-of-type { border-bottom: 1px dashed var(--line); margin-bottom: 30px; }
+  summary { cursor: pointer; padding: 13px 4px; font-size: 14.5px; font-weight: 600;
+    color: var(--lane); list-style-position: inside; }
+  details p { padding: 0 4px 16px 22px; font-size: 14px; color: var(--fog); }
+  .btn { display: inline-block; background: var(--amber); color: #1d1206; font-weight: 800;
+    font-size: 16px; padding: 15px 30px; border-radius: 0 12px 0 0; }
+  .btn:hover { filter: brightness(1.07); }
+  .btn-note { display: block; margin-top: 12px; font-size: 12.5px; color: var(--fog); }
+
+  footer { margin-top: 90px; border-top: 1px solid var(--line); padding: 40px 0 56px;
+    font-size: 13px; color: var(--fog); }
+  footer p { margin-bottom: 7px; }
+  footer .brand { color: var(--lane); font-weight: 700; }
 </style>
 </head>
 <body>
 
-<header>
-  <div class="wrap hero-inner">
-    <span class="badge">개발 중 · 그레이박스 알파</span>
-    <h1>새벽콜<small>D A W N C A L L</small></h1>
-    <p class="tagline"><b>실제 인천을 1:1로</b> 옮긴 밤거리에서,<br>
-    대리운전 기사로 살아보는 드라이빙 게임.</p>
+<nav><div class="nav-in">
+  <a class="logo" href="#">새벽<em>콜</em></a>
+  <span class="nav-spacer"></span>
+  <a class="item" href="#about">소개</a>
+  <a class="item" href="#shots">스크린샷</a>
+  <a class="item" href="#data">데이터</a>
+  <a class="item" href="#submit">사진 제보</a>
+</div></nav>
+
+<header class="hero">
+  <div class="hero-bg"><img src="img/hero.jpg" alt="" fetchpriority="high"></div>
+  <div class="wrap hero-in">
+    <span class="kicker">DEVELOPMENT ALPHA — 그레이박스</span>
+    <h1>새벽콜</h1>
+    <div class="latin">D A W N C A L L</div>
+    <p class="tagline"><b>실제 인천을 1:1로</b> 옮긴 밤거리에서,<br>대리운전 기사로 살아보는 드라이빙 게임.</p>
+    <div class="hero-meta">
+      <span>개발 <b>RAMIC STUDIO</b></span>
+      <span>플랫폼 <b>PC (Steam)</b></span>
+      <span>배경 <b>인천 남동구 논현동</b></span>
+    </div>
   </div>
 </header>
 
 <div class="wrap">
 
-<section>
-  <h2>어떤 게임인가요</h2>
-  <p class="sub">밤 9시부터 새벽 4시까지 — 콜을 받고, 손님을 태우고, 조심히 몰아서, 내 동네를 달립니다.</p>
+<section id="about">
+  <div class="sec-head"><span class="sec-no">01</span><h2>밤 9시, 출근합니다</h2></div>
+  <p class="sub">콜을 받고, 손님을 태우고, 조심히 몰고, 새벽 4시에 퇴근합니다.
+  빨리 가는 게임이 아니라 <b>잘 가는 게임</b>입니다.</p>
   <div class="pillars">
-    <div class="pillar"><h3>진짜 내 동네</h3><p>도로망·교차로·랜드마크 위치가 실제 인천 논현동과 일치합니다. 국가 공공데이터로 도시를 그대로 굽습니다.</p></div>
-    <div class="pillar"><h3>밤이 주인공</h3><p>가로등, 간판 네온, 젖은 노면 반사. 심야에 최적화된 도시의 빛을 만듭니다.</p></div>
-    <div class="pillar"><h3>운전 자체가 보상</h3><p>콜이 없어도 30분 그냥 몰고 싶은 주행감을 목표로 튜닝합니다.</p></div>
-    <div class="pillar"><h3>부드러움이 실력</h3><p>빨리 가는 게임이 아니라 잘 가는 게임. 손님의 편안함이 팁과 평점이 됩니다.</p></div>
+    <div class="pillar"><span class="no">PILLAR 01</span><h3>진짜 내 동네</h3><p>도로망·교차로·랜드마크 위치가 실제와 일치합니다. 텍스처보다 지리적 진실성이 먼저입니다.</p></div>
+    <div class="pillar"><span class="no">PILLAR 02</span><h3>밤이 주인공</h3><p>가로등, 간판 네온, 젖은 노면 반사 — 심야의 빛이 그래픽의 8할을 만듭니다.</p></div>
+    <div class="pillar"><span class="no">PILLAR 03</span><h3>운전 자체가 보상</h3><p>콜이 없어도 그냥 몰고 싶은 주행감. 이것이 이 게임의 합격선입니다.</p></div>
+    <div class="pillar"><span class="no">PILLAR 04</span><h3>부드러움이 실력</h3><p>손님은 관성 센서입니다. 급가속·급제동 없이 모시는 것이 스킬 표현의 중심입니다.</p></div>
   </div>
 </section>
 
-<section>
-  <h2>스크린샷</h2>
-  <p class="sub">전부 개발 중인 그레이박스 화면입니다 — 회색 도시지만 새벽 감성만 미리 봐주세요.</p>
+<section id="shots">
+  <div class="sec-head"><span class="sec-no">02</span><h2>스크린샷</h2></div>
+  <p class="sub">모든 화면은 개발 중 그레이박스입니다.</p>
   <div class="shots">
     <figure><img src="img/aerial1.jpg" alt="에코중앙로 상공 항공뷰" loading="lazy"><figcaption>에코중앙로 스쿨존 회랑 — 실배치 가로등</figcaption></figure>
-    <figure><img src="img/corner.jpg" alt="에코메트로 후문 교차로" loading="lazy"><figcaption>에코메트로 7단지 후문 — 현장 답사 기반 재현</figcaption></figure>
-    <figure><img src="img/street.jpg" alt="새벽 거리" loading="lazy"><figcaption>앵고개로 새벽 4시</figcaption></figure>
-    <figure><img src="img/gameplay.jpg" alt="인게임 주행 화면" loading="lazy"><figcaption>인게임 주행 — 미니맵 내비게이션</figcaption></figure>
+    <figure><img src="img/gameplay.jpg" alt="인게임 주행 화면" loading="lazy"><figcaption>인게임 주행 — 미니맵 내비</figcaption></figure>
+    <figure><img src="img/corner.jpg" alt="에코메트로 후문 교차로" loading="lazy"><figcaption>에코메트로 7단지 후문 — 답사 기반</figcaption></figure>
+    <figure><img src="img/street.jpg" alt="새벽 거리" loading="lazy"><figcaption>앵고개로, 새벽 4시</figcaption></figure>
     <figure><img src="img/aerial2.jpg" alt="수직 부감" loading="lazy"><figcaption>논현동 수직 부감</figcaption></figure>
-    <figure><img src="img/hero.jpg" alt="여명 파노라마" loading="lazy"><figcaption>소래 방향 여명</figcaption></figure>
+    <figure><img src="img/hero.jpg" alt="여명 파노라마" loading="lazy"><figcaption>소래 방향 여명 — DEM 지형 반영</figcaption></figure>
   </div>
 </section>
 
-<section>
-  <h2>도시는 데이터로 만듭니다</h2>
-  <p class="sub">손으로 그린 지도가 아니라, 실제 국가 데이터를 엔진에 그대로 부었습니다.</p>
-  <ul class="data-list">
-    <li><b>건물 2,330동</b> — 실제 풋프린트·실측 높이</li>
-    <li><b>도로 전 구간</b> — 실제 차로수 기반 폭 재현</li>
-    <li><b>가로등 3,355주</b> — 남동구 실배치 데이터</li>
-    <li><b>단속카메라 90대</b> — 실좌표·제한속도 반영</li>
-    <li><b>도로안전표지 813개</b> — 종별 실배치</li>
-    <li><b>지형 표고</b> — 국토지리정보원 DEM</li>
-  </ul>
+<section id="data">
+  <div class="sec-head"><span class="sec-no">03</span><h2>도시는 데이터로 만듭니다</h2></div>
+  <p class="sub">손으로 그린 지도가 아니라 실제 국가 공공데이터를 엔진에 그대로 부었습니다.</p>
+  <div class="stats">
+    <div class="stat"><div class="n">2,330</div><div class="l">건물 — 실측 높이 압출</div></div>
+    <div class="stat"><div class="n">3,355</div><div class="l">가로등 — 실배치 좌표</div></div>
+    <div class="stat"><div class="n">90</div><div class="l">단속카메라 — 실좌표·제한속도</div></div>
+    <div class="stat"><div class="n">813</div><div class="l">도로안전표지 — 종별 배치</div></div>
+    <div class="stat"><div class="n">1:1</div><div class="l">도로망 — 실차로수 폭 재현</div></div>
+  </div>
 </section>
 
-<section>
-  <div class="submit-box">
-    <h2>📸 논현동 사진을 제보해주세요</h2>
-    <p class="sub" style="margin-bottom:8px">인천 남동구 논현동·소래포구 일대의 거리 풍경, 간판 골목, 밤 사진을 보내주시면
-    도시를 더 진짜처럼 만드는 데 큰 힘이 됩니다.</p>
-    <ul class="terms">
-      <li>보내주신 사진은 <b>개발 참고용(눈으로 보는 레퍼런스)</b>으로만 사용하며, 게임 텍스처로 직접 추출하지 않습니다.</li>
-      <li>사진을 보내주시면 위 용도로의 사용에 동의하신 것으로 봅니다. 저작권은 제보자에게 그대로 있습니다.</li>
-      <li>얼굴·차량 번호판이 담긴 사진은 해당 부분을 참고에서 제외하거나 사용하지 않습니다.</li>
-      <li>원하시면 게임 크레딧의 <b>제보자 명단</b>에 성함(또는 닉네임)을 올려드립니다 — 메일에 적어주세요.</li>
-    </ul>
+<section id="submit">
+  <div class="submit">
+    <div class="sec-head"><span class="sec-no">04</span><h2>논현동 사진을 제보해주세요</h2></div>
+    <p class="sub">논현동·소래포구 일대의 거리 풍경, 간판 골목, 밤 사진이 도시를 더 진짜처럼 만듭니다.
+    보내주시기 전에 아래 세 가지만 확인해주세요.</p>
+    <details><summary>사진은 어디에 쓰이나요?</summary>
+      <p>개발 참고용(눈으로 보는 레퍼런스)으로만 사용합니다. 게임 텍스처로 직접 추출하지 않으며, 저작권은 제보자에게 그대로 있습니다. 사진을 보내주시면 이 용도로의 사용에 동의하신 것으로 봅니다.</p></details>
+    <details><summary>얼굴·차량 번호판이 찍혀 있어요</summary>
+      <p>해당 부분은 참고에서 제외하거나 사용하지 않습니다. 가급적 인물이 없는 사진이면 더 좋습니다.</p></details>
+    <details><summary>크레딧에 이름이 실리나요?</summary>
+      <p>원하시면 게임 크레딧의 제보자 명단에 성함 또는 닉네임을 올려드립니다. 메일에 적어주세요.</p></details>
     <a class="btn" href="mailto:probo0405@gmail.com?subject=%5B%EC%83%88%EB%B2%BD%EC%BD%9C%5D%20%EB%85%BC%ED%98%84%EB%8F%99%20%EC%82%AC%EC%A7%84%20%EC%A0%9C%EB%B3%B4">메일로 사진 보내기</a>
+    <span class="btn-note">받는 곳: probo0405@gmail.com — 제목은 자동으로 채워집니다.</span>
   </div>
 </section>
 
 </div>
 
+<div class="center-line" style="margin-top:80px"></div>
 <footer>
   <div class="wrap">
-    <p><b>새벽콜 (DawnCall)</b> — © 2026 RAMIC STUDIO. 개발 중인 게임으로 모든 내용은 변경될 수 있습니다.</p>
-    <p>게임 내 상호·간판·아파트 명칭은 전부 가공(패러디)입니다. 도로명·지명은 실제 명칭을 사용합니다.</p>
+    <p class="brand">새벽콜 (DawnCall) — © 2026 RAMIC STUDIO</p>
+    <p>개발 중인 게임으로 모든 내용은 변경될 수 있습니다. 게임 내 상호·간판·아파트 명칭은 전부 가공(패러디)이며, 도로명·지명은 실제 명칭을 사용합니다.</p>
     <p>Map data © OpenStreetMap contributors, available under the Open Database License.</p>
     <p>공공데이터: 국토지리정보원(공개DEM·국토정보플랫폼) · 국가공간정보포털(V-World) · 국토교통부 ITS 표준노드링크 · 공공데이터포털</p>
   </div>
