@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co; connect-src https://*.supabase.co; base-uri 'none'; form-action 'self'; object-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#131019">
+<title>논현동 제보 게시판 — 새벽콜 DawnCall</title>
+<meta name="description" content="직접 찍은 논현동·소래포구 사진을 올리고, 게임에서 어디를 어떻게 바꿨으면 좋겠는지 남겨주세요. 검토 후 게시되고 반영 상태를 알려드립니다.">
+<meta property="og:title" content="논현동 제보 게시판 — 새벽콜">
+<meta property="og:description" content="사진을 올리고 게임에 반영될 곳을 함께 정합니다.">
+<meta property="og:image" content="https://dawncall.kr/img/street.jpg">
+<meta property="og:url" content="https://dawncall.kr/community.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="새벽콜 DawnCall">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23131019'/%3E%3Ccircle cx='16' cy='13' r='7' fill='%23ffa347'/%3E%3Crect x='5' y='25' width='6' height='2' fill='%23f2edf7' opacity='.7'/%3E%3Crect x='13' y='25' width='6' height='2' fill='%23f2edf7' opacity='.7'/%3E%3Crect x='21' y='25' width='6' height='2' fill='%23f2edf7' opacity='.7'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="css/base.css">
+<style>
+  /* ── 게시판 머리 ─────────────────────────────────────────────────────── */
+  .board-head { padding: 72px 0 36px; border-bottom: 1px dashed var(--line); }
+  .board-head h1 { font-size: clamp(32px, 5vw, 48px); font-weight: 800; letter-spacing: -.025em;
+    margin: 8px 0 14px; }
+  .sub { color: var(--fog); max-width: 46em; }
+  .sub b { color: var(--lane); }
+  .board-rules { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 20px;
+    font-size: 13.5px; color: var(--fog); }
+  .board-rules li::before { content: "" / ""; display: inline-block; width: 10px; height: 2px;
+    background: var(--amber); vertical-align: middle; margin-right: 8px; }
+
+  /* ── 제보 쓰기 ────────────────────────────────────────────────────────── */
+  .write { padding: 56px 0 24px; }
+  .write h2, .feed h2 { font-size: clamp(22px, 3.2vw, 28px); font-weight: 800; letter-spacing: -.02em; }
+  .write-head { display: flex; align-items: baseline; gap: 16px; margin-bottom: 22px; }
+  form#postForm { background: var(--predawn); border: 1px solid var(--line); border-radius: 0 22px 0 0;
+    padding: 34px 34px 36px; display: grid; gap: 22px; max-width: 760px; }
+  fieldset { border: 0; }
+  legend, .field > label { display: block; font-size: 14px; font-weight: 700; color: var(--lane);
+    margin-bottom: 8px; }
+  label small, legend small { font-weight: 500; color: var(--fog); margin-left: 6px; }
+  .seg { display: inline-flex; border: 1px solid var(--line-strong); }
+  .seg label { padding: 9px 16px; font-size: 14px; font-weight: 600; color: var(--fog); cursor: pointer;
+    display: flex; align-items: center; gap: 8px; min-height: 44px; }
+  .seg label + label { border-left: 1px solid var(--line-strong); }
+  .seg input { accent-color: var(--amber); }
+  .seg label:has(:checked) { background: var(--panel); color: var(--amber); }
+  .seg label:has(input:focus-visible) { outline: 2px solid var(--amber); outline-offset: -2px; }
+  input[type="text"], textarea { width: 100%; background: var(--asphalt); color: var(--lane);
+    border: 1px solid var(--line-strong); padding: 12px 14px; font: inherit; font-size: 15px; line-height: 1.5;
+    border-radius: 0 8px 0 0; transition: border-color .2s; }
+  input[type="text"]:focus, textarea:focus { border-color: var(--fog); outline: none;
+    box-shadow: 0 0 0 3px rgba(255,163,71,.18); }
+  [aria-invalid="true"] { border-color: var(--red-text) !important; }
+  textarea { resize: vertical; min-height: 120px; }
+  .hint { font-size: 12.5px; color: var(--fog); margin-top: 6px; }
+  .count { float: right; font-family: var(--mono); font-size: 11.5px; }
+  .drop { position: relative; border: 1px dashed var(--fog); background: var(--asphalt);
+    border-radius: 0 8px 0 0; padding: 26px 18px; text-align: center; color: var(--fog);
+    font-size: 14px; transition: border-color .2s, background .2s; }
+  .drop.is-over { border-color: var(--amber); background: var(--panel); }
+  .drop:focus-within { border-color: var(--amber); }
+  .drop:has(> input:focus-visible) { outline: 2px solid var(--amber); outline-offset: 3px; }
+  .drop input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .drop .link { color: var(--amber); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+  .drop .preview { display: none; margin: 0 auto 12px; max-height: 260px; width: auto;
+    border-radius: 0 8px 0 0; }
+  .drop.has-file .preview { display: block; }
+  .drop.has-file .prompt { font-size: 13px; }
+  @media (hover: none) { .drop .dnd { display: none; } }
+  .consent { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: start;
+    font-size: 14px; color: var(--lane); }
+  .consent input { margin-top: 5px; width: 18px; height: 18px; accent-color: var(--amber); }
+  .consent label { font-weight: 700; cursor: pointer; }
+  .consent ul, .consent .hint { grid-column: 2; }
+  .consent ul { list-style: none; font-size: 13.5px; color: var(--fog); display: grid; gap: 6px; }
+  .consent li::before { content: "—" / ""; color: var(--amber-dim); margin-right: 8px; }
+  .consent a { text-decoration: underline; text-underline-offset: 3px; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+  .form-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; }
+  .form-msg { font-size: 14px; color: var(--fog); min-height: 1.5em; flex: 1 1 16em; }
+  .form-msg.ok { color: var(--amber); }
+  .form-msg.err { color: var(--red-text); }
+  .progress { height: 3px; background: var(--line); overflow: hidden; display: none; }
+  .progress i { display: block; height: 100%; width: 40%; background: var(--amber);
+    animation: prog 1.1s var(--ease-out) infinite; }
+  @keyframes prog { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
+  form.is-busy .progress { display: block; }
+  .closed { background: var(--panel); border: 1px solid var(--line); border-radius: 0 22px 0 0;
+    padding: 28px 30px; max-width: 760px; color: var(--fog); }
+  .closed b { color: var(--lane); }
+  @media (max-width: 600px) { form#postForm { padding: 24px 20px 28px; } }
+
+  /* ── 올라온 제보 ───────────────────────────────────────────────────────── */
+  .feed { padding: 56px 0 40px; }
+  .feed-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 14px 24px; margin-bottom: 22px; }
+  .tabs { display: inline-flex; gap: 2px; background: var(--line); border: 1px solid var(--line-strong); }
+  .tabs button { background: var(--asphalt); color: var(--fog); border: 0; padding: 8px 16px;
+    font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; transition: color .2s, background .2s; }
+  .tabs button[aria-pressed="true"] { background: var(--panel); color: var(--amber);
+    box-shadow: inset 0 -2px 0 var(--amber); }
+  .tabs button:hover { color: var(--lane); }
+  @media (max-width: 600px) { .tabs button { min-height: 44px; padding: 8px 18px; } }
+  .cards { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  @media (max-width: 900px) { .cards { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .cards { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 0 14px 0 0;
+    overflow: hidden; display: flex; flex-direction: column; }
+  .card:focus-visible { outline-offset: 0; }
+  .card-img { display: block; width: 100%; aspect-ratio: 4 / 3; background: var(--asphalt);
+    border: 0; padding: 0; cursor: zoom-in; overflow: hidden; }
+  .card-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s var(--ease-out); }
+  .card-img:hover img { transform: scale(1.03); }
+  .card-body { padding: 16px 18px 18px; display: grid; gap: 10px; }
+  .card-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px;
+    font-size: 12.5px; color: var(--fog); }
+  .card-meta .place { color: var(--lane); font-weight: 700; font-size: 14px; }
+  .card-meta time { font-family: var(--mono); font-size: 11.5px; margin-left: auto; }
+  .kind-tag { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; color: var(--amber-dim); }
+  .card .text { font-size: 14.5px; color: var(--lane); white-space: pre-line; }
+  .card-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 12.5px;
+    color: var(--fog); }
+  .dev { font-family: var(--mono); font-size: 11.5px; letter-spacing: .04em; padding: 3px 9px;
+    border: 1px solid var(--fog); color: var(--fog); margin-left: auto; }
+  .dev-planned { border-color: var(--amber); color: var(--amber); }
+  .dev-done { background: var(--amber); border-color: var(--amber); color: #1d1206; font-weight: 600; }
+  .dev-hold { border-color: var(--red); color: var(--red); }
+  .reply { border-top: 1px dashed var(--line); padding-top: 10px; font-size: 13.5px; color: var(--fog); }
+  .reply b { color: var(--amber); font-family: var(--mono); font-size: 11.5px; letter-spacing: .06em;
+    margin-right: 8px; }
+  .feed-msg { color: var(--fog); font-size: 14.5px; padding: 22px 0; }
+  .feed-more { margin-top: 10px; }
+
+  dialog.lightbox { border: 0; background: transparent; padding: 0; max-width: min(96vw, 1400px);
+    max-height: 94vh; }
+  dialog.lightbox::backdrop { background: rgba(19,16,25,.92); }
+  dialog.lightbox img { max-width: 96vw; max-height: 86vh; width: auto; height: auto; margin: 0 auto; }
+  dialog.lightbox .lb-close { position: fixed; right: 16px; top: 12px; }
+  dialog.lightbox figcaption { text-align: center; color: var(--fog); font-size: 13.5px; margin-top: 10px; }
+  html:has(dialog.lightbox[open]) { overflow: hidden; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card-img img, .tabs button, input[type="text"], textarea, .drop { transition: none; }
+    .progress i { animation: none; width: 100%; opacity: .5; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<nav><div class="nav-in">
+  <a class="logo" href="index.html" translate="no">새벽<em>콜</em></a>
+  <span class="shift" aria-hidden="true"><span class="clock" lang="en">BOARD</span><span class="clock-label">제보 게시판</span></span>
+  <span class="nav-spacer"></span>
+  <a class="item" href="index.html#about">소개</a>
+  <a class="item" href="index.html#shots">스크린샷</a>
+  <a class="item" href="#feed">올라온 제보</a>
+  <a class="item item-cta" href="#write">제보 쓰기</a>
+</div></nav>
+
+<main id="main" class="wrap">
+
+<header class="board-head">
+  <span class="stamp" lang="en">COMMUNITY</span>
+  <h1>논현동 제보 게시판</h1>
+  <p class="sub">직접 찍은 논현동·소래포구 사진을 올리고, 게임에서 <b>어디를 어떻게 바꿨으면 좋겠는지</b> 남겨주세요.
+  올라온 제보는 검토 후 게시되고, 반영 상태(검토 중 · 반영 예정 · 반영됨 · 보류)를 여기서 알려드립니다.</p>
+  <ul class="board-rules">
+    <li>직접 촬영한 사진만 — 로드뷰·지도 앱 캡처는 받지 않습니다</li>
+    <li>얼굴·차량 번호판이 식별되는 사진은 게시하지 않습니다</li>
+    <li>올리기 전에 브라우저가 사진을 줄이고 촬영 위치·기기 정보(EXIF)를 지웁니다</li>
+  </ul>
+</header>
+
+<section id="write" class="write" aria-labelledby="writeTitle">
+  <div class="write-head"><span class="stamp">01</span><h2 id="writeTitle">제보 쓰기</h2></div>
+
+  <div class="closed" id="closed" hidden>
+    <p><b>게시판을 준비하고 있습니다.</b> 곧 열립니다. 그동안은
+    <a href="mailto:probo0405@gmail.com?subject=%5B%EC%83%88%EB%B2%BD%EC%BD%9C%5D%20%EB%85%BC%ED%98%84%EB%8F%99%20%EC%82%AC%EC%A7%84%20%EC%A0%9C%EB%B3%B4">메일로 제보</a>해 주세요.</p>
+  </div>
+  <div class="closed" id="failed" hidden>
+    <p><b>게시판을 불러오지 못했습니다.</b> 광고 차단기나 네트워크가 스크립트를 막았을 수 있어요. 새로고침해 보시고, 계속 안 되면
+    <a href="mailto:probo0405@gmail.com?subject=%5B%EC%83%88%EB%B2%BD%EC%BD%9C%5D%20%EB%85%BC%ED%98%84%EB%8F%99%20%EC%82%AC%EC%A7%84%20%EC%A0%9C%EB%B3%B4">메일로 제보</a>해 주세요.</p>
+  </div>
+
+  <form id="postForm" novalidate hidden>
+    <fieldset>
+      <legend>유형</legend>
+      <div class="seg">
+        <label><input type="radio" name="kind" value="photo" checked> 사진 제보</label>
+        <label><input type="radio" name="kind" value="request"> 수정 요청</label>
+      </div>
+    </fieldset>
+
+    <div class="field" id="photoField">
+      <label for="photo">사진 <small id="photoReq">JPG · PNG · WebP, 20MB까지</small></label>
+      <div class="drop" id="drop">
+        <input type="file" id="photo" name="photo" accept="image/jpeg,image/png,image/webp" aria-describedby="dropPrompt photoHint">
+        <img class="preview" id="preview" alt="선택한 사진 미리보기">
+        <p class="prompt" id="dropPrompt"><span class="dnd">여기에 사진을 끌어다 놓거나 </span><span class="link">파일을 선택</span>하세요</p>
+      </div>
+      <p class="hint" id="photoHint">올리기 전에 브라우저가 사진을 긴 변 1920px로 줄이고 촬영 위치·기기 정보(EXIF)를 지웁니다. 원본은 전송되지 않습니다.</p>
+    </div>
+
+    <div class="field">
+      <label for="place">장소 <small>필수</small></label>
+      <input type="text" id="place" name="place" maxlength="80" required autocomplete="off" spellcheck="false"
+        placeholder="예: 인천논현역 3번 출구 앞 골목">
+    </div>
+
+    <div class="field">
+      <label for="body">내용 <small>필수</small><span class="count" id="bodyCount" aria-hidden="true">0 / 1000</span></label>
+      <textarea id="body" name="body" maxlength="1000" required
+        placeholder="예: 이 코너 편의점 간판이 밤에 훨씬 밝아요. 게임에선 너무 어두운 편이라 간판 불빛을 올려주면 좋겠어요…"></textarea>
+    </div>
+
+    <div class="field">
+      <label for="nickname">닉네임 <small>선택</small></label>
+      <input type="text" id="nickname" name="nickname" maxlength="24" autocomplete="nickname" spellcheck="false"
+        placeholder="예: 논현주민" aria-describedby="nickHint">
+      <p class="hint" id="nickHint">비워두면 "익명"으로 표시됩니다. 적으면 게시판과 게임 크레딧 제보자 명단에 공개됩니다.</p>
+    </div>
+
+    <div class="hp" aria-hidden="true">
+      <label for="hp_note">이 칸은 비워두세요</label><input type="text" id="hp_note" name="hp_note" tabindex="-1" autocomplete="off">
+    </div>
+
+    <div class="consent">
+      <input type="checkbox" id="consent" name="consent" required aria-describedby="consentList privacyNote">
+      <label for="consent">아래 내용을 확인했고 동의합니다 <small>필수</small></label>
+      <ul id="consentList">
+        <li>사진을 올리는 경우, 제가 직접 찍은 사진이며 로드뷰·지도 앱 캡처나 다른 사람의 사진이 아닙니다.</li>
+        <li>사진과 글의 저작권은 제게 있으며, 스튜디오가 이를 이 게시판에 공개하고 게임 개발의 참고 자료로 쓰는 데 동의합니다. 사진을 게임 그래픽에 그대로 넣지는 않습니다.</li>
+        <li>다른 사람의 얼굴, 차량 번호판, 집 안처럼 개인을 알아볼 수 있는 것이 찍혀 있지 않습니다.</li>
+        <li>올린 뒤에는 직접 고치거나 지울 수 없습니다. 삭제를 원하면 <a href="mailto:probo0405@gmail.com?subject=%5B%EC%83%88%EB%B2%BD%EC%BD%9C%5D%20%EC%A0%9C%EB%B3%B4%20%EC%82%AD%EC%A0%9C%20%EC%9A%94%EC%B2%AD">메일로 요청</a>해 주세요. 장소와 올린 날짜를 적어주시면 됩니다.</li>
+      </ul>
+      <p class="hint" id="privacyNote">수집 항목: 장소, 내용, 닉네임(선택), 사진. 이메일·IP 주소는 따로 저장하지 않습니다. 게시판 운영을 위해 외부 저장소(Supabase, 서울 서버)에 보관하며, 삭제 요청 시 지웁니다.</p>
+    </div>
+
+    <div class="progress" aria-hidden="true"><i></i></div>
+    <div class="form-foot">
+      <button class="btn" type="submit" id="submitBtn">제보 올리기</button>
+      <p class="form-msg" id="formMsg" role="status" aria-live="polite"></p>
+    </div>
+  </form>
+</section>
+
+<section id="feed" class="feed" aria-labelledby="feedTitle">
+  <div class="feed-head">
+    <span class="stamp">02</span><h2 id="feedTitle">올라온 제보</h2>
+    <div class="tabs" role="group" aria-label="제보 종류 필터">
+      <button type="button" aria-pressed="true" data-filter="all">전체</button>
+      <button type="button" aria-pressed="false" data-filter="photo">사진</button>
+      <button type="button" aria-pressed="false" data-filter="request">요청</button>
+    </div>
+  </div>
+  <ol class="cards" id="cards" aria-busy="false"></ol>
+  <p class="sr-only" id="feedLive" role="status"></p>
+  <p class="feed-msg" id="feedMsg"></p>
+  <div class="feed-more"><button class="btn-ghost" type="button" id="more" hidden>더 보기</button></div>
+</section>
+
+</main>
+
+<div class="center-line" style="margin-top:64px" aria-hidden="true"></div>
+<footer>
+  <div class="wrap">
+    <p class="brand" translate="no">새벽콜 (DawnCall) — © 2026 RAMIC STUDIO</p>
+    <p>제보된 사진과 글의 저작권은 제보자에게 있으며, 스튜디오는 이 게시판 공개와 게임 개발 참고 목적으로만 씁니다. 부적절한 내용은 게시하지 않거나 내릴 수 있고, 제보자가 삭제를 원하면 메일로 요청하실 수 있습니다. 게임 내 상호·간판·아파트 명칭은 전부 가공(패러디)이며, 도로명·지명은 실제 명칭을 사용합니다.</p>
+    <p>문의·삭제 요청: <a href="mailto:probo0405@gmail.com">probo0405@gmail.com</a></p>
+  </div>
+</footer>
+
+<dialog class="lightbox" id="lightbox" aria-label="사진 크게 보기">
+  <form method="dialog"><button class="btn-ghost lb-close" type="submit">닫기</button></form>
+  <figure><img id="lbImg" alt=""><figcaption id="lbCap"></figcaption></figure>
+</dialog>
+
+<script src="js/config.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.3/dist/umd/supabase.min.js" integrity="sha384-l8ah+VgaWtk1mvOe9VC+OirC6qHFF4yH7l7mKRidV9MSti3E9F463bMp6ZVN4kuC" crossorigin="anonymous" defer></script>
+<script src="js/community.js" defer></script>
+</body>
+</html>

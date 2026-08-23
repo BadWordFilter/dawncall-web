@@ -23,63 +23,9 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.css">
+<link rel="stylesheet" href="css/base.css">
 <style>
-  /* ── 새벽 교대(Dawn Shift) 테마 — 인게임 팔레트 ─────────────────────── */
-  :root {
-    --asphalt: #131019; --predawn: #241c38; --panel: #1b1528;
-    --amber: #ffa347; --amber-dim: #c77d36; --red: #d95757;
-    --lane: #f2edf7; --fog: #9d8fbe; --line: #322851;
-    --mono: "IBM Plex Mono", "Pretendard Variable", ui-monospace, monospace;
-    --ease-out: cubic-bezier(.16, 1, .3, 1);
-  }
-  html { color-scheme: dark; scroll-padding-top: 76px; }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { background: var(--asphalt); color: var(--lane); line-height: 1.7; overflow-x: hidden;
-    font-family: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif;
-    word-break: keep-all; overflow-wrap: anywhere;
-    -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-  a { color: var(--amber); text-decoration: none; }
-  img { max-width: 100%; display: block; }
-  h1, h2, h3 { text-wrap: balance; }
-  :focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
-  [tabindex="-1"]:focus-visible { outline: none; }
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
-  section { scroll-margin-top: 76px; }
-  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-
-  .skip { position: absolute; left: 16px; top: -64px; z-index: 100; background: var(--amber);
-    color: #1d1206; font-weight: 700; padding: 10px 14px; border-radius: 0 10px 0 0;
-    transition: top .2s var(--ease-out); }
-  .skip:focus { top: 12px; }
-
-  /* 차선 모티프: 점선 = 차로 경계, 황색 = 중앙선 */
-  .center-line { height: 7px; background:
-    repeating-linear-gradient(90deg, var(--amber) 0 90px, transparent 90px 120px);
-    box-shadow: 0 3px 0 -1px var(--amber); opacity: .8; }
-
-  /* ── 나브: 교대 시계가 스크롤 진행도 ─────────────────────────────────── */
-  nav { position: sticky; top: 0; z-index: 50; background: rgba(19,16,25,.82);
-    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-    border-bottom: 1px solid var(--line); }
-  .nav-in { display: flex; align-items: center; gap: 24px; padding: 14px 24px;
-    max-width: 1080px; margin: 0 auto; }
-  .logo { font-weight: 800; font-size: 19px; color: var(--lane); letter-spacing: -.01em;
-    transition: color .2s; }
-  .logo em { font-style: normal; color: var(--amber); }
-  .logo:hover { color: var(--amber); }
-  .shift { display: flex; align-items: baseline; gap: 9px; font-family: var(--mono);
-    font-size: 12.5px; color: var(--fog); letter-spacing: .02em; white-space: nowrap; }
-  .shift .clock { color: var(--amber); font-weight: 600; font-size: 15px;
-    font-variant-numeric: tabular-nums; }
-  .shift .clock-label { min-width: 3.2em; }
-  .nav-spacer { flex: 1; }
-  .nav-in a.item { color: var(--fog); font-size: 14.5px; font-weight: 500;
-    transition: color .2s; white-space: nowrap; }
-  .nav-in a.item:hover { color: var(--lane); }
-  @media (max-width: 720px) {
-    .nav-in { gap: 14px; padding: 12px 20px; }
-    .nav-in a.item:not(.item-cta) { display: none; }
-  }
+  /* 공통 토큰·리셋·나브·푸터·버튼은 css/base.css — 아래는 랜딩 전용 */
 
   /* ── 히어로: 프로시저럴 야간 도로 (캔버스) + 좌하단 타이포 블록 ────────── */
   .hero { position: relative; overflow: hidden; background: var(--asphalt);
@@ -195,22 +141,11 @@
     border-radius: 0 22px 0 0; padding: 42px 38px; }
   .submit h2 { margin-bottom: 8px; }
   .submit .sub { margin-bottom: 24px; }
-  details { border-top: 1px dashed var(--line); }
-  details:last-of-type { border-bottom: 1px dashed var(--line); margin-bottom: 30px; }
-  summary { cursor: pointer; padding: 13px 4px; font-size: 14.5px; font-weight: 600;
-    color: var(--lane); list-style-position: inside; transition: color .2s; }
-  summary:hover { color: var(--amber); }
-  details p { padding: 0 4px 16px 22px; font-size: 14px; color: var(--fog); }
-  .btn { display: inline-block; background: var(--amber); color: #1d1206; font-weight: 800;
-    font-size: 16px; padding: 15px 30px; border-radius: 0 12px 0 0; will-change: transform;
-    transition: filter .2s, box-shadow .3s; }
-  .btn:hover { filter: brightness(1.07); box-shadow: 0 0 0 6px rgba(255,163,71,.14); }
-  .btn-note { display: block; margin-top: 12px; font-size: 12.5px; color: var(--fog); }
+  .submit-rules { list-style: none; border-top: 1px dashed var(--line); border-bottom: 1px dashed var(--line);
+    margin-bottom: 28px; padding: 12px 4px; display: grid; gap: 6px; font-size: 14px; color: var(--fog); }
+  .submit-rules li::before { content: "—"; color: var(--amber-dim); margin-right: 8px; }
+  .submit-actions { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; }
   @media (max-width: 600px) { .submit { padding: 30px 22px; } }
-
-  footer { padding: 36px 0 56px; font-size: 13px; color: var(--fog); }
-  footer p { margin-bottom: 7px; }
-  footer .brand { color: var(--lane); font-weight: 700; }
 
   @media (prefers-reduced-motion: reduce) {
     .scroll-hint i { animation: none; }
@@ -229,7 +164,7 @@
   <a class="item" href="#about">소개</a>
   <a class="item" href="#shots">스크린샷</a>
   <a class="item" href="#data">데이터</a>
-  <a class="item item-cta" href="#submit">사진 제보</a>
+  <a class="item item-cta" href="community.html">사진 제보</a>
 </div></nav>
 
 <header class="hero" id="top">
@@ -304,15 +239,16 @@
   <div class="submit">
     <div class="sec-head"><span class="stamp">04:00</span><h2>논현동 사진을 제보해주세요</h2></div>
     <p class="sub">논현동·소래포구 일대의 거리 풍경, 간판 골목, 밤 사진이 도시를 더 진짜처럼 만듭니다.
-    보내주시기 전에 아래 세 가지만 확인해주세요.</p>
-    <details><summary>사진은 어디에 쓰이나요?</summary>
-      <p>개발 참고용(눈으로 보는 레퍼런스)으로만 사용합니다. 게임 텍스처로 직접 추출하지 않으며, 저작권은 제보자에게 그대로 있습니다. 직접 촬영한 사진만 보내주세요 — 로드뷰·지도 앱 캡처나 다른 사람의 사진은 받지 않습니다. 사진을 보내주시면 이 용도로의 사용에 동의하신 것으로 봅니다.</p></details>
-    <details><summary>얼굴·차량 번호판이 찍혀 있어요</summary>
-      <p>해당 부분은 참고에서 제외하거나 사용하지 않습니다. 가급적 인물이 없는 사진이면 더 좋습니다.</p></details>
-    <details><summary>크레딧에 이름이 실리나요?</summary>
-      <p>원하시면 게임 크레딧의 제보자 명단에 성함 또는 닉네임을 올려드립니다. 메일에 적어주세요.</p></details>
-    <a class="btn" id="mailBtn" aria-describedby="mailNote" href="mailto:probo0405@gmail.com?subject=%5B%EC%83%88%EB%B2%BD%EC%BD%9C%5D%20%EB%85%BC%ED%98%84%EB%8F%99%20%EC%82%AC%EC%A7%84%20%EC%A0%9C%EB%B3%B4">메일로 제보하기</a>
-    <span class="btn-note" id="mailNote">받는 곳: probo0405@gmail.com — 제목은 자동으로 채워집니다.</span>
+    게시판에서 바로 올리면 검토 후 게시되고, <b>게임에 반영된 상태</b>도 거기서 알려드립니다.</p>
+    <ul class="submit-rules">
+      <li>직접 촬영한 사진만 — 로드뷰·지도 앱 캡처는 받지 않습니다</li>
+      <li>얼굴·차량 번호판이 식별되는 사진은 게시하지 않습니다</li>
+      <li>원하시면 게임 크레딧 제보자 명단에 닉네임을 올려드립니다</li>
+    </ul>
+    <div class="submit-actions">
+      <a class="btn" id="ctaBtn" href="community.html">게시판에서 바로 제보하기</a>
+      <a class="btn-ghost" href="mailto:probo0405@gmail.com?subject=%5B%EC%83%88%EB%B2%BD%EC%BD%9C%5D%20%EB%85%BC%ED%98%84%EB%8F%99%20%EC%82%AC%EC%A7%84%20%EC%A0%9C%EB%B3%B4">메일로 보내기</a>
+    </div>
   </div>
 </section>
 
@@ -557,7 +493,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // ── anime.js: 버튼 프레스 · 디테일 펼침 (라이브러리 독립)
   if (hasAnime && !reduce) {
     const { animate } = anime;
-    const btn = document.getElementById('mailBtn');
+    const btn = document.getElementById('ctaBtn');
     const release = () => animate(btn, { scale: 1, duration: 300, ease: 'outBack(2)' });
     btn.addEventListener('pointerdown', () => animate(btn, { scale: .97, duration: 120, ease: 'outQuad' }));
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => btn.addEventListener(ev, release));

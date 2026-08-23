@@ -1,0 +1,30 @@
+-- 새 제보가 들어오면 Discord 채널로 사진 포함 알림 (선택 기능, 무료)
+-- 1) Discord: 서버 설정 → 연동 → 웹후크 → 새 웹후크 → 채널 지정 → 웹후크 URL 복사
+-- 2) Supabase: Database → Extensions → pg_net 검색 → Enable
+-- 3) 아래에서 <project-ref>, <id>/<token> 을 본인 값으로 바꿔 SQL Editor에서 실행
+--    ※ 웹후크 URL이 들어간 이 SQL은 깃에 올리지 말 것 (이 파일은 빈 템플릿)
+
+create or replace function public.notify_discord()
+returns trigger language plpgsql security definer set search_path = '' as $$
+declare base text := 'https://<project-ref>.supabase.co/storage/v1/object/public/submissions/';
+begin
+  perform net.http_post(
+    url := 'https://discord.com/api/webhooks/<id>/<token>',
+    body := jsonb_build_object(
+      'content', format('새 제보 [%s] %s', new.kind, new.place),
+      'embeds', jsonb_build_array(jsonb_strip_nulls(jsonb_build_object(
+        'description', left(new.body, 1000),
+        'footer', jsonb_build_object('text', 'id ' || new.id::text || ' · ' || coalesce(new.nickname, '익명')),
+        'image', case when new.image_path is null then null
+                      else jsonb_build_object('url', base || new.image_path) end))))
+  );
+  return new;
+end $$;
+
+drop trigger if exists posts_notify_discord on public.posts;
+create trigger posts_notify_discord after insert on public.posts
+  for each row execute function public.notify_discord();
+
+-- 확인: 사이트에서 테스트 제보 1건 → Discord에 메시지. 안 오면:
+--   select status_code, content from net._http_response order by id desc limit 5;
+--   (응답은 6시간만 보관. 204 = 성공, 400 = 본문 형식 문제)
