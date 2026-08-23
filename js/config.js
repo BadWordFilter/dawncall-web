@@ -7,6 +7,6 @@
 // 절대 넣지 말 것: Secret keys(sb_secret_…), Legacy 탭의 service_role, DB 비밀번호.
 // 이 키들은 접근 정책(RLS)을 우회해 검토 전 사진·모든 데이터가 노출됩니다.
 window.DAWNCALL_COMMUNITY = {
-  url: '',
-  anonKey: '',
+  url: 'https://tbwjtxpdwcrjkbvyeqbx.supabase.co',
+  anonKey: 'sb_publishable_k_y6MKwxZtt2mL_bCvJjMQ_MDvMZAFs',
 };
