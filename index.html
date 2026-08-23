@@ -3,100 +3,194 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#131019">
 <title>새벽콜 DawnCall — 실제 인천 1:1 심야 대리운전 게임</title>
 <meta name="description" content="실제 인천 논현동을 1:1로 재현한 밤거리에서 대리운전 기사로 일하는 드라이빙 게임. RAMIC STUDIO 개발 중.">
 <meta property="og:title" content="새벽콜 DawnCall">
 <meta property="og:description" content="실제 인천을 1:1로 옮긴 심야 대리운전 드라이빙 게임 — 개발 중">
-<meta property="og:image" content="https://dawncall.kr/img/aerial1.jpg">
+<meta property="og:image" content="https://dawncall.kr/img/hero.jpg">
 <meta property="og:url" content="https://dawncall.kr">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="새벽콜 DawnCall">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23131019'/%3E%3Ccircle cx='16' cy='13' r='7' fill='%23ffa347'/%3E%3Crect x='5' y='25' width='6' height='2' fill='%23f2edf7' opacity='.7'/%3E%3Crect x='13' y='25' width='6' height='2' fill='%23f2edf7' opacity='.7'/%3E%3Crect x='21' y='25' width='6' height='2' fill='%23f2edf7' opacity='.7'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.css">
 <style>
-  /* ── 새벽 교대(Dawn Shift) 테마 — theme-factory 커스텀 ─────────────── */
+  /* ── 새벽 교대(Dawn Shift) 테마 — 인게임 팔레트 ─────────────────────── */
   :root {
     --asphalt: #131019; --predawn: #241c38; --panel: #1b1528;
     --amber: #ffa347; --amber-dim: #c77d36; --red: #d95757;
     --lane: #f2edf7; --fog: #9d8fbe; --line: #322851;
+    --mono: "IBM Plex Mono", "Pretendard Variable", ui-monospace, monospace;
+    --ease-out: cubic-bezier(.16, 1, .3, 1);
   }
+  html { color-scheme: dark; scroll-padding-top: 76px; }
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body { background: var(--asphalt); color: var(--lane); line-height: 1.7;
-    font-family: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif; }
+  body { background: var(--asphalt); color: var(--lane); line-height: 1.7; overflow-x: hidden;
+    font-family: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif;
+    word-break: keep-all; overflow-wrap: anywhere;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
   a { color: var(--amber); text-decoration: none; }
   img { max-width: 100%; display: block; }
+  h1, h2, h3 { text-wrap: balance; }
+  :focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+  [tabindex="-1"]:focus-visible { outline: none; }
   .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  section { scroll-margin-top: 76px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  .skip { position: absolute; left: 16px; top: -64px; z-index: 100; background: var(--amber);
+    color: #1d1206; font-weight: 700; padding: 10px 14px; border-radius: 0 10px 0 0;
+    transition: top .2s var(--ease-out); }
+  .skip:focus { top: 12px; }
 
   /* 차선 모티프: 점선 = 차로 경계, 황색 = 중앙선 */
-  .lane-divider { border: none; border-top: 3px dashed var(--line); margin: 0; }
   .center-line { height: 7px; background:
     repeating-linear-gradient(90deg, var(--amber) 0 90px, transparent 90px 120px);
     box-shadow: 0 3px 0 -1px var(--amber); opacity: .8; }
 
-  nav { position: sticky; top: 0; z-index: 50; background: rgba(19,16,25,.86);
-    backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
-  .nav-in { display: flex; align-items: baseline; gap: 28px; padding: 16px 24px;
+  /* ── 나브: 교대 시계가 스크롤 진행도 ─────────────────────────────────── */
+  nav { position: sticky; top: 0; z-index: 50; background: rgba(19,16,25,.82);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line); }
+  .nav-in { display: flex; align-items: center; gap: 24px; padding: 14px 24px;
     max-width: 1080px; margin: 0 auto; }
-  .logo { font-weight: 800; font-size: 19px; color: var(--lane); letter-spacing: -.01em; }
+  .logo { font-weight: 800; font-size: 19px; color: var(--lane); letter-spacing: -.01em;
+    transition: color .2s; }
   .logo em { font-style: normal; color: var(--amber); }
-  .nav-in a.item { color: var(--fog); font-size: 14.5px; font-weight: 500; }
-  .nav-in a.item:hover { color: var(--lane); }
+  .logo:hover { color: var(--amber); }
+  .shift { display: flex; align-items: baseline; gap: 9px; font-family: var(--mono);
+    font-size: 12.5px; color: var(--fog); letter-spacing: .02em; white-space: nowrap; }
+  .shift .clock { color: var(--amber); font-weight: 600; font-size: 15px;
+    font-variant-numeric: tabular-nums; }
+  .shift .clock-label { min-width: 3.2em; }
   .nav-spacer { flex: 1; }
+  .nav-in a.item { color: var(--fog); font-size: 14.5px; font-weight: 500;
+    transition: color .2s; white-space: nowrap; }
+  .nav-in a.item:hover { color: var(--lane); }
+  @media (max-width: 720px) {
+    .nav-in { gap: 14px; padding: 12px 20px; }
+    .nav-in a.item:not(.item-cta) { display: none; }
+  }
 
-  /* 히어로: 좌측 정렬 타이포 블록 + 우측 이미지 (중앙정렬 금지) */
-  .hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); }
-  .hero-bg { position: absolute; inset: 0; }
-  .hero-bg img { width: 100%; height: 100%; object-fit: cover; object-position: 68% 30%; }
-  .hero-bg::after { content: ""; position: absolute; inset: 0; background:
-    linear-gradient(90deg, rgba(19,16,25,.94) 0%, rgba(19,16,25,.72) 44%, rgba(19,16,25,.18) 100%); }
-  .hero-in { position: relative; z-index: 1; padding: 110px 0 130px; }
-  .kicker { display: inline-block; font-size: 13px; font-weight: 700; letter-spacing: .14em;
-    color: var(--red); border-left: 3px solid var(--red); padding-left: 10px; margin-bottom: 22px; }
-  h1 { font-size: clamp(52px, 9vw, 96px); font-weight: 800; line-height: 1.02;
-    letter-spacing: -.03em; }
-  .latin { font-size: clamp(14px, 2vw, 18px); font-weight: 600; letter-spacing: .42em;
-    color: var(--fog); margin-top: 14px; }
-  .tagline { margin-top: 30px; font-size: clamp(17px, 2.4vw, 21px); max-width: 30em;
-    color: var(--lane); }
+  /* ── 히어로: 프로시저럴 야간 도로 (캔버스) + 좌하단 타이포 블록 ────────── */
+  .hero { position: relative; overflow: hidden; background: var(--asphalt);
+    min-height: clamp(560px, 92svh, 920px); display: flex; align-items: flex-end;
+    border-bottom: 1px solid var(--line); }
+  .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .hero-shade { position: absolute; inset: 0; pointer-events: none; background:
+    linear-gradient(90deg, rgba(19,16,25,.86) 0%, rgba(19,16,25,.48) 40%, rgba(19,16,25,0) 72%),
+    linear-gradient(0deg, rgba(19,16,25,.78) 0%, rgba(19,16,25,0) 34%); }
+  .hero-in { position: relative; z-index: 1; width: 100%; padding: 120px 24px 72px; }
+  .kicker { display: inline-block; font-family: var(--mono); font-size: 12.5px; font-weight: 600;
+    letter-spacing: .12em; color: var(--red); border-left: 3px solid var(--red);
+    padding-left: 10px; margin-bottom: 22px; }
+  h1 { font-size: clamp(64px, 11vw, 128px); font-weight: 800; line-height: .98;
+    letter-spacing: -.035em; will-change: clip-path, transform; }
+  .tagline { margin-top: 26px; font-size: clamp(17px, 2.3vw, 21px); max-width: 30em; }
   .tagline b { color: var(--amber); font-weight: 700; }
-  .hero-meta { margin-top: 44px; font-size: 13.5px; color: var(--fog); }
-  .hero-meta span { margin-right: 22px; }
+  .hero-meta { margin-top: 40px; font-size: 13.5px; color: var(--fog);
+    display: flex; flex-wrap: wrap; gap: 6px 22px; }
   .hero-meta b { color: var(--lane); }
+  .scroll-hint { margin-top: 48px; font-family: var(--mono); font-size: 12px; color: var(--fog);
+    display: inline-flex; align-items: center; gap: 10px; letter-spacing: .06em; }
+  .scroll-hint i { display: inline-block; width: 2px; height: 34px;
+    background: repeating-linear-gradient(180deg, var(--fog) 0 5px, transparent 5px 12px);
+    animation: lane .9s linear infinite; }
+  @keyframes lane { to { background-position: 0 12px; } }
+  .road-toggle { position: absolute; right: 20px; bottom: 18px; z-index: 2;
+    font-family: var(--mono); font-size: 12px; letter-spacing: .06em; color: var(--fog);
+    background: rgba(19,16,25,.72); border: 1px solid var(--line); padding: 8px 12px;
+    cursor: pointer; transition: color .2s, border-color .2s; }
+  .road-toggle:hover { color: var(--lane); border-color: var(--fog); }
+  @media (max-width: 600px) {
+    .hero { min-height: clamp(560px, 100svh, 820px); }
+    .hero-in { padding: 96px 20px 56px; }
+    .hero-shade { background:
+      linear-gradient(0deg, rgba(19,16,25,.92) 0%, rgba(19,16,25,.86) 42%, rgba(19,16,25,0) 70%); }
+    .kicker { color: var(--lane); background: rgba(19,16,25,.72); padding: 4px 12px 4px 10px; }
+    .scroll-hint { display: none; }
+    .tagline { margin-top: 20px; } .hero-meta { margin-top: 26px; }
+    .road-toggle { right: 12px; bottom: 12px; }
+  }
 
-  section { padding: 84px 0 30px; }
+  /* ── 콜 로그 보드 (정적 · 연출용) ─────────────────────────────────────── */
+  .calllog { background: var(--panel); border-bottom: 1px solid var(--line);
+    font-family: var(--mono); font-size: 12.5px; color: var(--fog); }
+  .calllog-in { padding: 14px 24px 16px; }
+  .calllog-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 10px; }
+  .calllog-tag { color: var(--red); font-weight: 600; letter-spacing: .1em; font-size: 12px; }
+  .calls { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px;
+    background: var(--line); border: 1px solid var(--line); }
+  .calls li { background: var(--panel); padding: 10px 14px; display: flex; flex-wrap: wrap;
+    gap: 2px 10px; align-items: baseline; font-variant-numeric: tabular-nums; }
+  .calls .t { color: var(--amber); font-weight: 600; }
+  .calls .r { color: var(--lane); }
+  .calls .f { color: var(--fog); }
+  @media (max-width: 900px) { .calls { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 480px) { .calls { grid-template-columns: 1fr; } }
+
+  /* ── 섹션 공통: 타임스탬프 아이브로 ──────────────────────────────────── */
+  section { padding: 88px 0 30px; }
   .sec-head { display: flex; align-items: baseline; gap: 16px; margin-bottom: 10px; }
-  .sec-no { font-size: 13px; font-weight: 700; color: var(--amber-dim); letter-spacing: .1em; }
+  .stamp { font-family: var(--mono); font-size: 13px; font-weight: 600; color: var(--amber-dim);
+    letter-spacing: .06em; font-variant-numeric: tabular-nums; white-space: nowrap; }
   h2 { font-size: clamp(26px, 4vw, 36px); font-weight: 800; letter-spacing: -.02em; }
   .sub { color: var(--fog); margin-bottom: 40px; max-width: 46em; }
+  .sub b { color: var(--lane); }
 
-  .pillars { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 2px;
-    background: var(--line); border: 1px solid var(--line); }
-  .pillar { background: var(--panel); padding: 28px 24px 30px; }
-  .pillar .no { font-size: 12px; font-weight: 700; color: var(--amber-dim); }
-  .pillar h3 { font-size: 18px; font-weight: 700; margin: 6px 0 10px; color: var(--amber); }
-  .pillar p { font-size: 14.5px; color: var(--fog); }
+  /* 운행 수칙 — 배차실 게시판 */
+  .rules { list-style: none; border-top: 2px solid var(--amber); max-width: 46em; }
+  .rule { display: grid; grid-template-columns: 4.5em 1fr; column-gap: 24px; align-items: baseline;
+    padding: 22px 0 24px; border-bottom: 1px dashed var(--line); }
+  .rule .no { font-family: var(--mono); font-size: 12.5px; font-weight: 600; color: var(--amber-dim);
+    letter-spacing: .06em; }
+  .rule h3 { grid-column: 2; font-size: 22px; font-weight: 700; color: var(--lane); margin: 0 0 6px; }
+  .rule p { grid-column: 2; font-size: 15.5px; color: var(--fog); max-width: 40em; }
+  @media (max-width: 480px) { .rule { grid-template-columns: 1fr; row-gap: 4px; }
+    .rule h3, .rule p { grid-column: 1; } }
 
+  /* 스크린샷: 클립 리빌 + 패럴랙스 (img는 114% 높이로 여유) */
   .shots { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
   .shots figure { position: relative; overflow: hidden; background: var(--panel);
-    border-radius: 0 14px 0 0; }
-  .shots figure:nth-child(1) { grid-column: span 4; }
-  .shots figure:nth-child(2) { grid-column: span 2; }
-  .shots figure:nth-child(3) { grid-column: span 2; }
-  .shots figure:nth-child(4) { grid-column: span 2; }
-  .shots figure:nth-child(5) { grid-column: span 2; }
+    border-radius: 0 14px 0 0; aspect-ratio: 2 / 1; }
+  .shots figure:nth-child(1) { grid-column: span 4; grid-row: span 2; aspect-ratio: auto; }
+  .shots figure:nth-child(2), .shots figure:nth-child(3) { grid-column: span 2; }
+  .shots figure:nth-child(4), .shots figure:nth-child(5) { grid-column: span 3; }
   .shots figure:nth-child(6) { grid-column: span 6; }
-  .shots img { width: 100%; height: 100%; object-fit: cover; transition: transform .35s; }
-  .shots figure:hover img { transform: scale(1.025); }
+  .shots img { position: absolute; left: 0; top: -7%; width: 100%; height: 114%;
+    object-fit: cover; transition: transform .5s var(--ease-out); will-change: transform; }
+  .shots figure:hover img { transform: scale(1.03); }
   .shots figcaption { position: absolute; left: 0; right: 0; bottom: 0; font-size: 12.5px;
-    color: var(--lane); background: linear-gradient(0deg, rgba(19,16,25,.88), transparent);
-    padding: 26px 14px 10px; }
-  @media (max-width: 720px) { .shots figure { grid-column: span 6 !important; } }
+    color: var(--lane);
+    background: linear-gradient(0deg, rgba(19,16,25,.94) 0%, rgba(19,16,25,.82) 55%, rgba(19,16,25,0) 100%);
+    padding: 40px 14px 10px; display: flex; gap: 10px; align-items: baseline; }
+  .shots figcaption em { font-style: normal; font-family: var(--mono); font-size: 12px;
+    color: var(--amber); letter-spacing: .06em; }
+  @media (max-width: 720px) {
+    /* 위 :nth-child(i) 규칙들(특이도 0,2,1)을 같은 특이도·후순위로 덮는다 */
+    .shots figure:nth-child(n) { grid-column: span 6; grid-row: auto; aspect-ratio: 2 / 1; }
+  }
 
-  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 2px;
+  /* 정산: 미터기 숫자 */
+  .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px;
     background: var(--line); border: 1px solid var(--line); }
   .stat { background: var(--asphalt); padding: 26px 22px; }
-  .stat .n { font-size: clamp(28px, 4vw, 40px); font-weight: 800; color: var(--amber);
-    letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-  .stat .l { font-size: 13.5px; color: var(--fog); margin-top: 4px; }
+  .stat .n { font-family: var(--mono); font-size: clamp(28px, 4vw, 40px); font-weight: 600;
+    color: var(--amber); letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .stat .l { font-size: 13.5px; color: var(--fog); margin-top: 8px; }
+  @media (max-width: 860px) { .stats { grid-template-columns: repeat(2, 1fr); }
+    .stat:last-child { grid-column: 1 / -1; } }
 
+  /* 퇴근: 사진 제보 */
   .submit { background: var(--predawn); border: 1px solid var(--line);
     border-radius: 0 22px 0 0; padding: 42px 38px; }
   .submit h2 { margin-bottom: 8px; }
@@ -104,111 +198,447 @@
   details { border-top: 1px dashed var(--line); }
   details:last-of-type { border-bottom: 1px dashed var(--line); margin-bottom: 30px; }
   summary { cursor: pointer; padding: 13px 4px; font-size: 14.5px; font-weight: 600;
-    color: var(--lane); list-style-position: inside; }
+    color: var(--lane); list-style-position: inside; transition: color .2s; }
+  summary:hover { color: var(--amber); }
   details p { padding: 0 4px 16px 22px; font-size: 14px; color: var(--fog); }
   .btn { display: inline-block; background: var(--amber); color: #1d1206; font-weight: 800;
-    font-size: 16px; padding: 15px 30px; border-radius: 0 12px 0 0; }
-  .btn:hover { filter: brightness(1.07); }
+    font-size: 16px; padding: 15px 30px; border-radius: 0 12px 0 0; will-change: transform;
+    transition: filter .2s, box-shadow .3s; }
+  .btn:hover { filter: brightness(1.07); box-shadow: 0 0 0 6px rgba(255,163,71,.14); }
   .btn-note { display: block; margin-top: 12px; font-size: 12.5px; color: var(--fog); }
+  @media (max-width: 600px) { .submit { padding: 30px 22px; } }
 
-  footer { margin-top: 90px; border-top: 1px solid var(--line); padding: 40px 0 56px;
-    font-size: 13px; color: var(--fog); }
+  footer { padding: 36px 0 56px; font-size: 13px; color: var(--fog); }
   footer p { margin-bottom: 7px; }
   footer .brand { color: var(--lane); font-weight: 700; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scroll-hint i { animation: none; }
+    .road-toggle { display: none; }
+    .shots img, .btn, .skip, .logo, summary { transition: none; }
+  }
 </style>
 </head>
 <body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
 
 <nav><div class="nav-in">
-  <a class="logo" href="#">새벽<em>콜</em></a>
+  <a class="logo" href="#top" translate="no">새벽<em>콜</em></a>
+  <span class="shift" aria-hidden="true"><span class="clock">20:50</span><span class="clock-label">출근 전</span></span>
   <span class="nav-spacer"></span>
   <a class="item" href="#about">소개</a>
   <a class="item" href="#shots">스크린샷</a>
   <a class="item" href="#data">데이터</a>
-  <a class="item" href="#submit">사진 제보</a>
+  <a class="item item-cta" href="#submit">사진 제보</a>
 </div></nav>
 
-<header class="hero">
-  <div class="hero-bg"><img src="img/hero.jpg" alt="" fetchpriority="high"></div>
+<header class="hero" id="top">
+  <canvas id="road" aria-hidden="true"></canvas>
+  <div class="hero-shade" aria-hidden="true"></div>
   <div class="wrap hero-in">
-    <span class="kicker">DEVELOPMENT ALPHA — 그레이박스</span>
-    <h1>새벽콜</h1>
-    <div class="latin">D A W N C A L L</div>
+    <span class="kicker" lang="en" translate="no">DAWNCALL · DEVELOPMENT ALPHA</span>
+    <h1 id="title" translate="no">새벽콜</h1>
     <p class="tagline"><b>실제 인천을 1:1로</b> 옮긴 밤거리에서,<br>대리운전 기사로 살아보는 드라이빙 게임.</p>
     <div class="hero-meta">
-      <span>개발 <b>RAMIC STUDIO</b></span>
-      <span>플랫폼 <b>PC (Steam)</b></span>
+      <span>개발 <b translate="no">RAMIC STUDIO</b></span>
+      <span>플랫폼 <b>PC (Steam 예정)</b></span>
       <span>배경 <b>인천 남동구 논현동</b></span>
     </div>
+    <div class="scroll-hint" aria-hidden="true"><i></i>교대 시작 21:00</div>
   </div>
+  <button class="road-toggle" id="roadToggle" type="button" aria-pressed="false">주행 멈춤</button>
 </header>
 
-<div class="wrap">
+<aside class="calllog" aria-label="콜 로그 — 연출용 예시">
+  <div class="wrap calllog-in">
+    <div class="calllog-head"><span class="calllog-tag" lang="en">CALL LOG</span><span>연출용 예시 — 오늘 밤 배차</span></div>
+    <ol class="calls">
+      <li><span class="t">22:41</span><span class="r">인천논현역 → 소래포구</span><span class="f">4.2 km · ₩18,000</span></li>
+      <li><span class="t">23:07</span><span class="r">논현 7단지 후문 → 인천논현역</span><span class="f">1.8 km · ₩15,000</span></li>
+      <li><span class="t">01:15</span><span class="r">논현동 상가 → 장도근린공원</span><span class="f">2.6 km · ₩16,000</span></li>
+      <li><span class="t">03:30</span><span class="r">호구포역 → 소래습지생태공원</span><span class="f">4.9 km · ₩19,000</span></li>
+    </ol>
+  </div>
+</aside>
 
-<section id="about">
-  <div class="sec-head"><span class="sec-no">01</span><h2>밤 9시, 출근합니다</h2></div>
+<main id="main" class="wrap">
+
+<section id="about" data-stamp="21:00" data-label="출근">
+  <div class="sec-head"><span class="stamp">21:00</span><h2>밤 9시, 출근합니다</h2></div>
   <p class="sub">콜을 받고, 손님을 태우고, 조심히 몰고, 새벽 4시에 퇴근합니다.
   빨리 가는 게임이 아니라 <b>잘 가는 게임</b>입니다.</p>
-  <div class="pillars">
-    <div class="pillar"><span class="no">PILLAR 01</span><h3>진짜 내 동네</h3><p>도로망·교차로·랜드마크 위치가 실제와 일치합니다. 텍스처보다 지리적 진실성이 먼저입니다.</p></div>
-    <div class="pillar"><span class="no">PILLAR 02</span><h3>밤이 주인공</h3><p>가로등, 간판 네온, 젖은 노면 반사 — 심야의 빛이 그래픽의 8할을 만듭니다.</p></div>
-    <div class="pillar"><span class="no">PILLAR 03</span><h3>운전 자체가 보상</h3><p>콜이 없어도 그냥 몰고 싶은 주행감. 이것이 이 게임의 합격선입니다.</p></div>
-    <div class="pillar"><span class="no">PILLAR 04</span><h3>부드러움이 실력</h3><p>손님은 관성 센서입니다. 급가속·급제동 없이 모시는 것이 스킬 표현의 중심입니다.</p></div>
-  </div>
+  <ol class="rules">
+    <li class="rule"><span class="no">수칙 01</span><h3>진짜 내 동네</h3><p>도로망·교차로·랜드마크 위치가 실제와 일치합니다. 텍스처보다 지리적 진실성이 먼저입니다.</p></li>
+    <li class="rule"><span class="no">수칙 02</span><h3>밤이 주인공</h3><p>가로등, 간판 네온, 젖은 노면 반사 — 심야의 빛이 그래픽의 8할을 만듭니다.</p></li>
+    <li class="rule"><span class="no">수칙 03</span><h3>운전 자체가 보상</h3><p>콜이 없어도 그냥 몰고 싶은 주행감. 이것이 이 게임의 합격선입니다.</p></li>
+    <li class="rule"><span class="no">수칙 04</span><h3>부드러움이 실력</h3><p>손님은 관성 센서입니다. 급가속·급제동 없이 모시는 것이 스킬 표현의 중심입니다.</p></li>
+  </ol>
 </section>
 
-<section id="shots">
-  <div class="sec-head"><span class="sec-no">02</span><h2>스크린샷</h2></div>
-  <p class="sub">모든 화면은 개발 중 그레이박스입니다.</p>
+<section id="shots" data-stamp="01:15" data-label="주행 중">
+  <div class="sec-head"><span class="stamp">01:15</span><h2>스크린샷</h2></div>
+  <p class="sub">모든 화면은 개발 중 화면입니다 — 건물·도로는 아직 임시(그레이박스) 형태입니다.</p>
   <div class="shots">
-    <figure><img src="img/aerial1.jpg" alt="에코중앙로 상공 항공뷰" loading="lazy"><figcaption>에코중앙로 스쿨존 회랑 — 실배치 가로등</figcaption></figure>
-    <figure><img src="img/gameplay.jpg" alt="인게임 주행 화면" loading="lazy"><figcaption>인게임 주행 — 미니맵 내비</figcaption></figure>
-    <figure><img src="img/corner.jpg" alt="에코메트로 후문 교차로" loading="lazy"><figcaption>에코메트로 7단지 후문 — 답사 기반</figcaption></figure>
-    <figure><img src="img/street.jpg" alt="새벽 거리" loading="lazy"><figcaption>앵고개로, 새벽 4시</figcaption></figure>
-    <figure><img src="img/aerial2.jpg" alt="수직 부감" loading="lazy"><figcaption>논현동 수직 부감</figcaption></figure>
-    <figure><img src="img/hero.jpg" alt="여명 파노라마" loading="lazy"><figcaption>소래 방향 여명 — DEM 지형 반영</figcaption></figure>
+    <figure><img src="img/deck.jpg" width="1523" height="808" alt="영동고속도로 고가 구간을 달리는 장면" loading="lazy"><figcaption><em>01:15</em>영동고속도로 고가 — 실제 교량·성토 높이 반영</figcaption></figure>
+    <figure><img src="img/gameplay.jpg" width="1008" height="556" alt="인게임 주행 화면" loading="lazy"><figcaption><em>01:22</em>인게임 주행 — 미니맵 내비</figcaption></figure>
+    <figure><img src="img/corner.jpg" width="1526" height="767" alt="7단지 후문 교차로" loading="lazy"><figcaption><em>01:40</em>논현 7단지 후문 — 답사 기반</figcaption></figure>
+    <figure><img src="img/ramp.jpg" width="1523" height="808" alt="아암대로 고가 램프" loading="lazy"><figcaption><em>02:10</em>아암대로 고가 램프 — 실제 입체교차 재현</figcaption></figure>
+    <figure><img src="img/street.jpg" width="1526" height="767" alt="새벽 거리" loading="lazy"><figcaption><em>03:20</em>앵고개로, 마지막 콜</figcaption></figure>
+    <figure><img src="img/hero.jpg" width="1526" height="767" alt="여명 파노라마" loading="lazy"><figcaption><em>04:00</em>퇴근길, 소래 방향 여명 — 실제 지형 고도 반영</figcaption></figure>
   </div>
 </section>
 
-<section id="data">
-  <div class="sec-head"><span class="sec-no">03</span><h2>도시는 데이터로 만듭니다</h2></div>
+<section id="data" data-stamp="03:00" data-label="정산">
+  <div class="sec-head"><span class="stamp">03:00</span><h2>도시는 데이터로 만듭니다</h2></div>
   <p class="sub">손으로 그린 지도가 아니라 실제 국가 공공데이터를 엔진에 그대로 부었습니다.</p>
   <div class="stats">
-    <div class="stat"><div class="n">2,330</div><div class="l">건물 — 실측 높이 압출</div></div>
-    <div class="stat"><div class="n">3,355</div><div class="l">가로등 — 실배치 좌표</div></div>
-    <div class="stat"><div class="n">90</div><div class="l">단속카메라 — 실좌표·제한속도</div></div>
-    <div class="stat"><div class="n">813</div><div class="l">도로안전표지 — 종별 배치</div></div>
-    <div class="stat"><div class="n">1:1</div><div class="l">도로망 — 실차로수 폭 재현</div></div>
+    <div class="stat"><div class="n"><span aria-hidden="true" data-n="2330">2,330</span><span class="sr-only">2,330</span></div><div class="l">건물 — 실제 높이·층수 반영</div></div>
+    <div class="stat"><div class="n"><span aria-hidden="true" data-n="3355">3,355</span><span class="sr-only">3,355</span></div><div class="l">가로등 — 실제 위치 좌표</div></div>
+    <div class="stat"><div class="n"><span aria-hidden="true" data-n="90">90</span><span class="sr-only">90</span></div><div class="l">단속카메라 — 실제 위치·제한속도</div></div>
+    <div class="stat"><div class="n"><span aria-hidden="true" data-n="813">813</span><span class="sr-only">813</span></div><div class="l">도로안전표지 — 종류별 실제 위치</div></div>
+    <div class="stat"><div class="n">1:1</div><div class="l">도로망 — 실제 차로 수·폭 재현</div></div>
   </div>
 </section>
 
-<section id="submit">
+<section id="submit" data-stamp="04:00" data-label="퇴근">
   <div class="submit">
-    <div class="sec-head"><span class="sec-no">04</span><h2>논현동 사진을 제보해주세요</h2></div>
+    <div class="sec-head"><span class="stamp">04:00</span><h2>논현동 사진을 제보해주세요</h2></div>
     <p class="sub">논현동·소래포구 일대의 거리 풍경, 간판 골목, 밤 사진이 도시를 더 진짜처럼 만듭니다.
     보내주시기 전에 아래 세 가지만 확인해주세요.</p>
     <details><summary>사진은 어디에 쓰이나요?</summary>
-      <p>개발 참고용(눈으로 보는 레퍼런스)으로만 사용합니다. 게임 텍스처로 직접 추출하지 않으며, 저작권은 제보자에게 그대로 있습니다. 사진을 보내주시면 이 용도로의 사용에 동의하신 것으로 봅니다.</p></details>
+      <p>개발 참고용(눈으로 보는 레퍼런스)으로만 사용합니다. 게임 텍스처로 직접 추출하지 않으며, 저작권은 제보자에게 그대로 있습니다. 직접 촬영한 사진만 보내주세요 — 로드뷰·지도 앱 캡처나 다른 사람의 사진은 받지 않습니다. 사진을 보내주시면 이 용도로의 사용에 동의하신 것으로 봅니다.</p></details>
     <details><summary>얼굴·차량 번호판이 찍혀 있어요</summary>
       <p>해당 부분은 참고에서 제외하거나 사용하지 않습니다. 가급적 인물이 없는 사진이면 더 좋습니다.</p></details>
     <details><summary>크레딧에 이름이 실리나요?</summary>
       <p>원하시면 게임 크레딧의 제보자 명단에 성함 또는 닉네임을 올려드립니다. 메일에 적어주세요.</p></details>
-    <a class="btn" href="mailto:probo0405@gmail.com?subject=%5B%EC%83%88%EB%B2%BD%EC%BD%9C%5D%20%EB%85%BC%ED%98%84%EB%8F%99%20%EC%82%AC%EC%A7%84%20%EC%A0%9C%EB%B3%B4">메일로 사진 보내기</a>
-    <span class="btn-note">받는 곳: probo0405@gmail.com — 제목은 자동으로 채워집니다.</span>
+    <a class="btn" id="mailBtn" aria-describedby="mailNote" href="mailto:probo0405@gmail.com?subject=%5B%EC%83%88%EB%B2%BD%EC%BD%9C%5D%20%EB%85%BC%ED%98%84%EB%8F%99%20%EC%82%AC%EC%A7%84%20%EC%A0%9C%EB%B3%B4">메일로 제보하기</a>
+    <span class="btn-note" id="mailNote">받는 곳: probo0405@gmail.com — 제목은 자동으로 채워집니다.</span>
   </div>
 </section>
 
-</div>
+</main>
 
-<div class="center-line" style="margin-top:80px"></div>
+<div class="center-line" style="margin-top:64px" aria-hidden="true"></div>
 <footer>
   <div class="wrap">
-    <p class="brand">새벽콜 (DawnCall) — © 2026 RAMIC STUDIO</p>
-    <p>개발 중인 게임으로 모든 내용은 변경될 수 있습니다. 게임 내 상호·간판·아파트 명칭은 전부 가공(패러디)이며, 도로명·지명은 실제 명칭을 사용합니다.</p>
-    <p>Map data © OpenStreetMap contributors, available under the Open Database License.</p>
+    <p class="brand" translate="no">새벽콜 (DawnCall) — © 2026 RAMIC STUDIO</p>
+    <p>개발 중인 게임으로 모든 내용은 변경될 수 있습니다. 게임 내 상호·간판·아파트 명칭은 전부 가공(패러디)이며, 도로명·지명은 실제 명칭을 사용합니다. 콜 로그는 연출용 예시입니다.</p>
+    <p lang="en">Map data © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap contributors</a>, available under the <a href="https://opendatacommons.org/licenses/odbl/" rel="noopener">Open Database License</a>.</p>
     <p>공공데이터: 국토지리정보원(공개DEM·국토정보플랫폼) · 국가공간정보포털(V-World) · 국토교통부 ITS 표준노드링크 · 공공데이터포털</p>
   </div>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/animejs@4.5.0/dist/bundles/anime.umd.min.js" defer></script>
+<script>
+/* ═══════════════════════════════════════════════════════════════════════════
+   1. 야간 도로 캔버스 — 게임의 도로 문법을 그대로 그린다
+      (가장자리 흰 실선 · 차로 점선 5 m/12 m · 중앙 황색 복선 · 30 m 간격 나트륨등 ·
+       젖은 노면 반사 · 스카이라인 창문 12% 점등 = 인게임 파사드 규칙)
+   ═══════════════════════════════════════════════════════════════════════════ */
+function NightRoad(canvas, host, opts) {
+  const ctx = canvas.getContext('2d');
+  const LANES = [-0.22, 0.11, 0.44, 0.77, 1.10];     // 4차로 (왕복) 하단 x 비율
+  const K = 22;                                       // 원근 상수 (m)
+  const DASH = 12, DASH_ON = 5, POLE_GAP = 30, FAR = 330;
+  let w = 0, h = 0, dpr = 1, vpX = 0, vpY = 0, ppm0 = 1, sky = null;
+  let offset = 0, speed = 13, last = 0, raf = 0, running = false, paused = false, mx = 0.5, sway = 0;
+
+  const mulberry = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0;
+    let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+
+  function buildSkyline() {
+    sky = document.createElement('canvas');
+    sky.width = Math.ceil((w + 80) * dpr); sky.height = Math.ceil(vpY * dpr);
+    const c = sky.getContext('2d'); c.scale(dpr, dpr);
+    const r = mulberry(705);                           // 705동 — 시드 고정
+    const scale = Math.max(.6, Math.min(1.25, w / 1440));
+    let x = -20;
+    while (x < w + 60) {
+      const tower = r() > .9;
+      const bw = (tower ? 34 + r() * 30 : 22 + r() * 64) * scale;
+      const bh = tower ? vpY * (.55 + r() * .3) : 18 + Math.pow(r(), 1.7) * vpY * .5;
+      const top = vpY - bh;
+      c.fillStyle = r() > .5 ? '#100d16' : '#120e19';
+      c.fillRect(x, top, bw, bh + 2);
+      const cols = Math.floor((bw - 6) / 7), rows = Math.floor((bh - 6) / 5);
+      for (let f = 0; f < rows; f++) for (let k = 0; k < cols; k++) {
+        if (r() < .12) {                             // 인게임 주거 점등률 12%
+          c.fillStyle = r() < .8 ? 'rgba(255,205,130,.85)' : 'rgba(190,220,255,.7)';
+          c.fillRect(x + 4 + k * 7, top + 4 + f * 5, 3, 2);
+        }
+      }
+      x += bw + (2 + r() * 10) * scale;
+    }
+  }
+
+  function resize() {
+    const r = host.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) return;           // 숨김 탭 등 0 크기 — 다음 관측까지 대기
+    w = r.width; h = r.height;
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    vpX = w * .6;
+    // 지평선: 데스크톱은 제목 바로 아래(제목은 스카이라인 위, 도로는 그 아래), 모바일은 상단 30%
+    const hz = opts.horizon ? opts.horizon() : 0;
+    vpY = w < 600 ? h * .30 : Math.min(h * .6, Math.max(h * .3, hz + 18));
+    ppm0 = (LANES[4] - LANES[0]) * w / 14;          // 하단 px/m (4차로 × 3.5 m)
+    buildSkyline();
+    if (!running) draw(last);
+  }
+
+  const T = d => K / (d + K);
+  function P(xb, d) { const t = T(d); return [vpX + sway + (xb - vpX) * t, vpY + (h - vpY) * t, t]; }
+
+  function stripe(xb, d0, d1, halfW, color) {
+    const a = P(xb, d0), b = P(xb, d1);
+    const ha = Math.max(.5, halfW * ppm0 * a[2]), hb = Math.max(.35, halfW * ppm0 * b[2]);
+    ctx.fillStyle = color; ctx.beginPath();
+    ctx.moveTo(a[0] - ha, a[1]); ctx.lineTo(a[0] + ha, a[1]);
+    ctx.lineTo(b[0] + hb, b[1]); ctx.lineTo(b[0] - hb, b[1]); ctx.closePath(); ctx.fill();
+  }
+
+  function lamp(xb, d, side) {
+    const base = P(xb, d), t = base[2], ppm = ppm0 * t;
+    if (ppm * 9 < 3) return;
+    const fade = Math.pow(Math.max(0, 1 - d / FAR), 1.5);   // 대기 감쇠 — 소실점 글로우 적체 방지
+    if (fade <= 0) return;
+    const poleH = 9 * ppm, armL = 2.2 * ppm * side;
+    const lx = base[0] + armL, ly = base[1] - poleH;
+    // 노면 광원 풀 (타원, 원근 압축) — 가까울수록 밝게
+    const pr = Math.min(8 * ppm, w * .32), py = pr * .22;
+    const pa = .26 * (.35 + .65 * t) * fade;
+    const pool = ctx.createRadialGradient(lx, base[1], 0, lx, base[1], pr);
+    pool.addColorStop(0, `rgba(255,163,71,${pa})`); pool.addColorStop(1, 'rgba(255,163,71,0)');
+    ctx.save(); ctx.translate(lx, base[1]); ctx.scale(1, py / pr); ctx.translate(-lx, -base[1]);
+    ctx.fillStyle = pool; ctx.fillRect(lx - pr, base[1] - pr, pr * 2, pr * 2); ctx.restore();
+    // 젖은 노면 반사 — 폭 .3 m, 가로·세로 페이드 스트릭
+    const rl = Math.min(poleH * .8, h - base[1]), rw = .3 * ppm;
+    if (rl > 1) {
+      ctx.save(); ctx.translate(lx, base[1]); ctx.scale(rw / rl, 1);
+      const ref = ctx.createRadialGradient(0, 0, 0, 0, 0, rl);
+      ref.addColorStop(0, `rgba(255,170,80,${.32 * fade})`); ref.addColorStop(.45, `rgba(255,170,80,${.10 * fade})`);
+      ref.addColorStop(1, 'rgba(255,170,80,0)');
+      ctx.fillStyle = ref; ctx.fillRect(-rl, 0, rl * 2, rl); ctx.restore();
+    }
+    // 폴·암
+    ctx.strokeStyle = '#0b0910'; ctx.lineWidth = Math.max(1, .22 * ppm); ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(base[0], base[1]); ctx.lineTo(base[0], ly + .4 * ppm);
+    ctx.lineTo(lx, ly); ctx.stroke();
+    // 등기구: 작은 광점 + 타이트 헤일로
+    const gr = Math.min(Math.max(2.5, 1.1 * ppm), w * .03);
+    const g = ctx.createRadialGradient(lx, ly, 0, lx, ly, gr);
+    g.addColorStop(0, `rgba(255,236,200,${.95 * fade})`); g.addColorStop(.15, `rgba(255,190,110,${.5 * fade})`);
+    g.addColorStop(1, 'rgba(255,163,71,0)');
+    ctx.fillStyle = g; ctx.fillRect(lx - gr, ly - gr, gr * 2, gr * 2);
+  }
+
+  function draw(now) {
+    if (running) raf = requestAnimationFrame(draw);   // 먼저 예약 — 예외가 루프를 고립시키지 않도록
+    if (!sky) return;
+    const dt = Math.min(.05, ((now - last) || 0) / 1000); last = now;
+    const v = Math.abs(opts.velocity());
+    speed += ((13 + Math.min(v, 70) * .7) - speed) * .05;
+    offset = (offset + speed * dt) % 3600;
+    sway += ((mx - .5) * -14 - sway) * .04;
+
+    // 하늘 — 21:00의 도시 하늘: 어두운 남보라 + 지평선 나트륨 광해
+    let g = ctx.createLinearGradient(0, 0, 0, vpY);
+    g.addColorStop(0, '#150f22'); g.addColorStop(1, '#2a1f3d');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, vpY + 1);
+    const glow = ctx.createLinearGradient(0, vpY - 110, 0, vpY);
+    glow.addColorStop(0, 'rgba(255,150,90,0)'); glow.addColorStop(1, 'rgba(255,150,90,.16)');
+    ctx.fillStyle = glow; ctx.fillRect(0, Math.max(0, vpY - 110), w, 111);
+    // 스카이라인 (마우스 패럴랙스)
+    ctx.drawImage(sky, -40 + (mx - .5) * -18, 0, w + 80, vpY);
+    // 지평선 안개
+    const haze = ctx.createLinearGradient(0, vpY - 40, 0, vpY + 2);
+    haze.addColorStop(0, 'rgba(42,31,61,0)'); haze.addColorStop(1, 'rgba(42,31,61,.55)');
+    ctx.fillStyle = haze; ctx.fillRect(0, vpY - 40, w, 42);
+    // 지반 + 노면
+    ctx.fillStyle = '#0e0b13'; ctx.fillRect(0, vpY, w, h - vpY);
+    const L = P(LANES[0] * w, 0), R = P(LANES[4] * w, 0);
+    ctx.fillStyle = '#17131e'; ctx.beginPath();
+    ctx.moveTo(L[0], h); ctx.lineTo(R[0], h); ctx.lineTo(vpX + sway, vpY); ctx.closePath(); ctx.fill();
+    // 가로등 (먼 것부터) — 좌우 교호 15 m
+    const first = POLE_GAP - (offset % POLE_GAP);
+    for (let d = FAR; d >= -2; d -= POLE_GAP) {
+      const dr = d - (POLE_GAP - first), dl = dr - 15;
+      if (dr >= 0) lamp(LANES[4] * w + 1.3 * ppm0, dr, -1);
+      if (dl >= 0) lamp(LANES[0] * w - 1.3 * ppm0, dl, 1);
+    }
+    // 차선 — 가장자리 흰 실선
+    stripe(LANES[0] * w, 0, FAR, .10, 'rgba(242,237,247,.55)');
+    stripe(LANES[4] * w, 0, FAR, .10, 'rgba(242,237,247,.55)');
+    // 중앙 황색 복선
+    stripe(LANES[2] * w - .16 * ppm0, 0, FAR, .07, 'rgba(255,200,70,.85)');
+    stripe(LANES[2] * w + .16 * ppm0, 0, FAR, .07, 'rgba(255,200,70,.85)');
+    // 차로 점선 (5 m 도색 / 12 m 주기)
+    for (const i of [1, 3]) {
+      for (let d0 = -(offset % DASH); d0 < FAR; d0 += DASH) {
+        const a = Math.max(0, d0), b = d0 + DASH_ON; if (b <= 0) continue;
+        stripe(LANES[i] * w, a, b, .08, 'rgba(242,237,247,.62)');
+      }
+    }
+    // 헤드라이트
+    const carX = (LANES[2] + LANES[3]) / 2 * w + sway;
+    const hl = ctx.createRadialGradient(carX, h + 20, 0, carX, h + 20, h * .62);
+    hl.addColorStop(0, 'rgba(255,232,196,.13)'); hl.addColorStop(1, 'rgba(255,232,196,0)');
+    ctx.fillStyle = hl; ctx.fillRect(0, vpY, w, h - vpY);
+  }
+
+  function start() {
+    if (running || opts.reduce || paused) return;
+    if (!sky) resize(); if (!sky) return;
+    running = true; last = performance.now(); raf = requestAnimationFrame(draw);
+  }
+  function stop() { running = false; cancelAnimationFrame(raf); }
+  function setPaused(p) { paused = p; p ? stop() : start(); }
+  host.addEventListener('pointermove', e => { const r = host.getBoundingClientRect(); mx = (e.clientX - r.left) / r.width; }, { passive: true });
+  new ResizeObserver(resize).observe(host);
+  return { start, stop, resize, setPaused };
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   2. 페이지 연출 — GSAP(스크롤 안무) · Lenis(스크롤) · anime.js(마이크로 인터랙션)
+   ═══════════════════════════════════════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', () => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hasGsap = !!(window.gsap && window.ScrollTrigger), hasLenis = !!window.Lenis, hasAnime = !!window.anime;
+  let lenis = null, velocity = 0;
+
+  // ── 히어로 도로 — 라이브러리와 무관하게 먼저 기동
+  const hero = document.querySelector('.hero'), canvas = document.getElementById('road');
+  const heroIn = hero.querySelector('.hero-in'), title = document.getElementById('title');
+  const road = NightRoad(canvas, hero, {
+    velocity: () => velocity, reduce,
+    horizon: () => heroIn.offsetTop + title.offsetTop + title.offsetHeight,
+  });
+  road.resize();
+  window.addEventListener('load', road.resize);
+  window.addEventListener('pageshow', road.resize);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(road.resize);
+  const io = new IntersectionObserver(([en]) => en.isIntersecting ? road.start() : road.stop(), { threshold: .02 });
+  io.observe(hero);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { road.stop(); return; }
+    road.resize(); if (hero.getBoundingClientRect().bottom > 0) road.start();
+  });
+  const toggle = document.getElementById('roadToggle');
+  toggle.addEventListener('click', () => {
+    const p = toggle.getAttribute('aria-pressed') !== 'true';
+    toggle.setAttribute('aria-pressed', String(p)); toggle.textContent = p ? '주행 재생' : '주행 멈춤';
+    road.setPaused(p);
+  });
+
+  // ── Lenis ↔ GSAP ticker 동기화
+  if (hasGsap) gsap.registerPlugin(ScrollTrigger);
+  if (hasLenis && hasGsap && !reduce) {
+    lenis = new Lenis({ autoRaf: false, lerp: .1, wheelMultiplier: 1 });
+    lenis.on('scroll', e => { velocity = e.velocity; ScrollTrigger.update(); });
+    gsap.ticker.add(t => lenis.raf(t * 1000));
+    gsap.ticker.lagSmoothing(0);
+  }
+  // 앵커 이동: 포커스 시작점도 함께 옮긴다 (스킵 링크·키보드 내비) — 수정키 클릭은 브라우저에 맡김
+  document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const id = a.getAttribute('href'); if (id.length < 2) return;
+    const t = document.querySelector(id); if (!t) return;
+    e.preventDefault(); history.pushState(null, '', id);
+    if (!t.hasAttribute('tabindex')) t.setAttribute('tabindex', '-1');
+    t.focus({ preventScroll: true });
+    if (lenis) lenis.scrollTo(t, { offset: -64 }); else t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+  }));
+
+  // ── anime.js: 버튼 프레스 · 디테일 펼침 (라이브러리 독립)
+  if (hasAnime && !reduce) {
+    const { animate } = anime;
+    const btn = document.getElementById('mailBtn');
+    const release = () => animate(btn, { scale: 1, duration: 300, ease: 'outBack(2)' });
+    btn.addEventListener('pointerdown', () => animate(btn, { scale: .97, duration: 120, ease: 'outQuad' }));
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => btn.addEventListener(ev, release));
+    document.querySelectorAll('details').forEach(d => d.addEventListener('toggle', () => {
+      if (d.open) animate(d.querySelector('p'), { opacity: [0, 1], translateY: [-6, 0], duration: 320, ease: 'outCubic' });
+    }));
+  }
+
+  if (!hasGsap) return;                                   // CDN 실패 시: 정적 페이지로 동작
+
+  // ── 교대 시계: 섹션 타임스탬프 사이를 스크롤로 보간 (도달 가능한 스크롤 범위로 클램프)
+  const clockEl = document.querySelector('.clock'), labelEl = document.querySelector('.clock-label');
+  const toMin = s => { const [hh, mm] = s.split(':').map(Number); return (hh < 12 ? hh + 24 : hh) * 60 + mm; };
+  let anchors = [];
+  const buildAnchors = () => {
+    const maxY = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    anchors = [{ y: 0, m: toMin('20:50'), label: '출근 전' }];
+    document.querySelectorAll('section[data-stamp]').forEach(s => {
+      const prev = anchors[anchors.length - 1];
+      anchors.push({ y: Math.min(maxY, Math.max(prev.y + 1, s.offsetTop - 76)), m: toMin(s.dataset.stamp), label: s.dataset.label });
+    });
+    const last = anchors[anchors.length - 1];
+    anchors.push({ y: Math.max(last.y + 1, maxY), m: toMin('04:00'), label: last.label });
+  };
+  const pad = n => String(n).padStart(2, '0');
+  const setClock = y => {
+    let i = 0; while (i < anchors.length - 2 && y >= anchors[i + 1].y) i++;
+    const a = anchors[i], b = anchors[i + 1];
+    const f = Math.min(1, Math.max(0, (y - a.y) / Math.max(1, b.y - a.y)));
+    const m = Math.round(a.m + (b.m - a.m) * f);
+    clockEl.textContent = `${pad(Math.floor(m / 60) % 24)}:${pad(m % 60)}`;
+    if (labelEl.textContent !== a.label) labelEl.textContent = a.label;
+  };
+  buildAnchors(); setClock(window.scrollY);
+  ScrollTrigger.create({ start: 0, end: 'max', onUpdate: self => setClock(self.scroll()),
+    onRefresh: () => { buildAnchors(); setClock(window.scrollY); } });
+
+  // ── 히어로 인트로: 도로 도색처럼 — 제목은 왼쪽→오른쪽 스텐실 와이프
+  if (!reduce) {
+    const intro = gsap.timeline({ defaults: { ease: 'power3.out' } });
+    intro.from(canvas, { opacity: 0, duration: 1.6, ease: 'power1.out' }, 0)
+      .from('.kicker', { opacity: 0, x: -10, duration: .6 }, .2)
+      .fromTo(title, { clipPath: 'inset(0 100% 0 0)', y: 10 }, { clipPath: 'inset(0 0% 0 0)', y: 0, duration: 1.1, ease: 'power3.inOut' }, .35)
+      .from('.tagline', { opacity: 0, y: 16, duration: .7 }, .95)
+      .from('.hero-meta span', { opacity: 0, y: 10, duration: .5, stagger: .08 }, 1.1)
+      .from(['.scroll-hint', '.road-toggle'], { opacity: 0, duration: .6 }, 1.45);
+    // 스크롤 시 타이포 블록 살짝 뒤로
+    gsap.to('.hero-in', { yPercent: 14, opacity: .15, ease: 'none',
+      scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: .8 } });
+  }
+
+  // ── 섹션 리빌 (subtle: 8–18px, 300–600ms)
+  if (!reduce) {
+    gsap.from('.calls li', { opacity: 0, y: 8, duration: .4, stagger: .06, ease: 'power1.out',
+      scrollTrigger: { trigger: '.calllog', start: 'top 92%', once: true } });
+    gsap.utils.toArray('.sec-head, .sub').forEach(el => gsap.from(el, { opacity: 0, y: 14, duration: .5, ease: 'power1.out',
+      scrollTrigger: { trigger: el, start: 'top 90%', once: true } }));
+    gsap.from('.rule', { opacity: 0, y: 14, duration: .5, stagger: .08, ease: 'power2.out',
+      scrollTrigger: { trigger: '.rules', start: 'top 85%', once: true } });
+    gsap.utils.toArray('.shots figure').forEach(fig => {
+      gsap.from(fig, { clipPath: 'inset(0 0 100% 0)', duration: .9, ease: 'power3.out',
+        scrollTrigger: { trigger: fig, start: 'top 88%', once: true } });
+      gsap.fromTo(fig.querySelector('img'), { yPercent: -5 }, { yPercent: 5, ease: 'none',
+        scrollTrigger: { trigger: fig, start: 'top bottom', end: 'bottom top', scrub: .6 } });
+    });
+    gsap.from('.stat', { opacity: 0, y: 12, duration: .45, stagger: .06, ease: 'power1.out',
+      scrollTrigger: { trigger: '.stats', start: 'top 85%', once: true } });
+    gsap.from('.submit', { opacity: 0, y: 18, duration: .6, ease: 'power2.out',
+      scrollTrigger: { trigger: '.submit', start: 'top 85%', once: true } });
+  }
+
+  // ── 정산 미터기: 숫자 카운트업 (보조기술에는 sr-only 실값만 노출)
+  document.querySelectorAll('.stat .n [data-n]').forEach(el => {
+    const end = +el.dataset.n, o = { v: reduce ? end : 0 };
+    gsap.to(o, { v: end, duration: reduce ? 0 : 1.6, ease: 'power2.out',
+      onUpdate: () => { el.textContent = Math.round(o.v).toLocaleString('ko-KR'); },
+      scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
+  });
+
+  window.addEventListener('load', () => ScrollTrigger.refresh());
+});
+</script>
 </body>
 </html>
